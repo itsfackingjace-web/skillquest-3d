@@ -1,6 +1,6 @@
 # SkillQuest 3D: working rules
 
-- Never change the 2D repo (itsfackingjace-web/skillquest). Read it to copy rules and numbers; `git pull` is fine.
+- The 2D repo (itsfackingjace-web/skillquest) is the live game: read it to copy rules and numbers, and change it only for what 3D needs there (like the shared `database.rules.json`, which must keep the `s3` block). Jace allowed this on 9 Dec.
 - Use the 2D game's own rules and numbers for every feature. Don't invent balance; say so when something can't match 2D yet.
 - Item keys are forever, and a rare drop must never become more common.
 - Every player's 2D data must carry over (see the import format doc in the project).
