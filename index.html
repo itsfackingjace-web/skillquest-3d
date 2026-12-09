@@ -2559,7 +2559,7 @@ function importRecord(r){if(!r||r.v!==1)throw new Error('Not a SkillQuest record
   if(i<0)i=QUESTS.findIndex(x=>!done.has(x.n)&&!(x.type==='chess'&&later(x)));if(i<0)i=QUESTS.length;
   S.q={i,acc:!!(q.cur&&q.cur.n===(QUESTS[i]||{}).n&&q.cur.on),prog:q.cur&&q.cur.n===(QUESTS[i]||{}).n?q.cur.k|0:0,night:0};
   if(r.side)keep.fields.side=r.side;
-  S.side={};for(const t of SIDEKEYS){const s=(r.side||{})[t];if(s)S.side[t]={i:s.done?VSIDE[t].length:s.i|0,on:!!s.on&&!s.done,prog:s.k|0};if(Array.isArray(s.seen)&&S.side[t].on)S.side[t].seen=s.seen.filter(x=>typeof x==='string').slice(0,10)}
+  S.side={};for(const t of SIDEKEYS){const s=(r.side||{})[t];if(s)S.side[t]={i:s.done?VSIDE[t].length:s.i|0,on:!!s.on&&!s.done,prog:s.k|0};if(s&&Array.isArray(s.seen)&&S.side[t].on)S.side[t].seen=s.seen.filter(x=>typeof x==='string').slice(0,10)}
   /* boat, routes and upgrades */
   if(r.travel){S.boat=r.travel.boat?1:0;S.routes={};for(const id of r.travel.islands||[])if(REG[id])S.routes[id]=1;S.up={};for(const u of r.travel.upgrades||[])S.up[u]=1;S.voy={};for(const[k,v]of Object.entries(r.travel.voyages||{}))S.voy[k]=v===99||v==='done'?'done':v?'on':undefined}
   /* perks: the export gives {bySkill:{"<skill name>":{level:'a'|'b'|'c'}}, wcv, mnv}; trees from before Woodcutting v2 / Mining v1 are given back to pick again, as in 2D */
@@ -7966,6 +7966,197 @@ async function clRestore(k){if(!CL.user)return;if(!confirm('Restore this backup?
 setInterval(()=>{if(started&&CL.user&&CL.ready&&!CL.lost&&CL.dirty&&Date.now()-CL.lastUp>30000)clUpload()},5000);
 if(CL.on)clLoad().catch(clErr);
 if(window.SQ3D_TEST)window.__sqcl={CL,clStart,clUpload,clLoad,clLost};
+
+/* 73. Your SkillQuest (2D) character comes over by itself (Jace, 9 Dec: "it didn't auto load my save from my account on 2D").
+   Signed in with the same Google account, 3D reads your own 2D save (saves/<uid>) and what the database holds for you (age band,
+   friends, gifts, shared chests, guild, badges, roles), only reading. The 2D game's own sealed export copy (skillquestmmo.com/?sqexport=1,
+   2D sections 305/305a) turns it into the record 3D imports, with the same convert and record as Dev Suite > Export, so worn gear,
+   upgrades and durability come out exactly. 3D then imports it (importRecord) and saves it to your account (s3/saves).
+   - First sign-in with no 3D save on the account: it happens by itself.
+   - Menu > Account > "Bring over my SkillQuest character" does it again any time (your 3D character is backed up first).
+   2D's paths are only read, never written. */
+const C2D={busy:false,FR:null,origin:'https://skillquestmmo.com'};
+async function c2dRead(p){try{const q=await CL.FB.db.get(clRef(p));return q.exists()?q.val():null}catch(e){return undefined}}
+function c2dFrame(){return new Promise((res,rej)=>{if(C2D.FR)try{C2D.FR.remove()}catch(e){}const f=C2D.FR=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.tabIndex=-1;
+  f.style.cssText='position:fixed;left:-10000px;top:0;width:480px;height:320px;border:0;visibility:hidden;pointer-events:none';f.src=C2D.origin+'/?sqexport=1';
+  const t=setTimeout(()=>{removeEventListener('message',on);rej(new Error('the SkillQuest converter didn\'t start'))},90000);
+  const on=e=>{if(e.origin!==C2D.origin||!e.data||e.data.t!=='sq3d-ready')return;clearTimeout(t);removeEventListener('message',on);res(f.contentWindow)};addEventListener('message',on);document.body.appendChild(f)})}
+function c2dConvert(win,msg){return new Promise((res,rej)=>{const id=Date.now()+Math.random(),t=setTimeout(()=>{removeEventListener('message',on);rej(new Error('the SkillQuest converter didn\'t answer'))},60000);
+  const on=e=>{if(e.origin!==C2D.origin||!e.data||e.data.t!=='sq3d-converted'||e.data.id!==id)return;clearTimeout(t);removeEventListener('message',on);if(e.data.err)rej(new Error(e.data.err));else res(e.data.rec)};
+  addEventListener('message',on);win.postMessage(Object.assign({t:'sq3d-convert',id},msg),C2D.origin)})}
+function c2dSay(t){try{const el=$('#clBox');if(el)el.innerHTML='<span>'+esc(t)+'</span>'}catch(e){}try{if(started)say(t)}catch(e){}}
+/* returns true if a 2D character was brought over (the page then reloads) */
+async function c2dBring(why){if(C2D.busy||!CL.user)return false;C2D.busy=true;const uid=CL.user.uid;
+  try{const sv=await c2dRead('saves/'+uid);if(!sv||!sv.json){if(why==='button')say('There\'s no SkillQuest (2D) character on this Google account.');return false}
+    let S2=null;try{S2=JSON.parse(sv.json)}catch(e){throw new Error('your 2D save couldn\'t be read')}
+    c2dSay('Bringing over '+(S2.name||'your character')+' from SkillQuest…');
+    const[age,friends,gifts,chests,gmem,box,dev,og,patron,pcred,trust,mod,tester]=await Promise.all(['age/'+uid,'friends/'+uid,'gifts/'+uid,'chests/'+uid,'gmem/'+uid,'market/box/'+uid,'devs/'+uid,'og/'+uid,'patron/'+uid,'pcred/'+uid,'trust/'+uid,'mods/'+uid,'testers/'+uid].map(c2dRead));
+    const gid=typeof gmem==='string'?gmem:null;let G=null,gm=null;if(gid){G=await c2dRead('guilds/'+gid+'/info');gm=await c2dRead('guilds/'+gid+'/m/'+uid)}
+    const roles=[];if(dev===true)roles.push('dev');if(mod)roles.push('mod');if(tester)roles.push('tester');
+    const R={og:og||null,patron:patron||null,pcred:pcred||null,age:age&&age.b||null,nameKey:null,friends:friends||null,trust:trust||null,gifts:gifts||null,chests:chests||null,box:box||null,offers:null,
+      roles,guild:gid?{id:gid,rank:gm&&gm.r||null,joined:gm&&gm.j||null}:null,missing:[],savedAt:sv.savedAt,from:'saves'};
+    const win=await c2dFrame();const rec=await c2dConvert(win,{uid,save:S2,R});try{C2D.FR.remove()}catch(e){}C2D.FR=null;
+    if(G&&gid&&typeof guildsLoad==='function'){const cp=G.cp&&typeof G.cp==='object'?G.cp:null;guildsLoad([{id:gid,name:G.n||'',tag:G.tag||'',col:G.col||'',cape:cp?{c:cp.c|0,s:cp.s|0,p:cp.p|0,t:cp.t|0,e:cp.e|0,x:cp.x|0}:null}])}
+    /* the 3D character that's being replaced is backed up first */
+    const cur=store.get('save',null);if(clHas(cur))await clBackup(why==='button'?'before2d':'device',cur);
+    Object.assign(S,JSON.parse(JSON.stringify(FRESH)));const sum=importRecord(rec);if(S.dun)S.dun=null;sailing=false;[pl.x,pl.y,pl.z]=SPAWN;
+    for(const p of plots){p.crop=null;p.stage=0;p.w=0;p.dirty=1}S.graves=[];S.from2d=Date.now();
+    CL.ready=true;CL.lost=false;save();await clUpload(true);store.set('acct',uid);
+    toast('Welcome back, '+sum.name+'! Your SkillQuest character came over: total level '+sum.total+'.','#5DA84A');setTimeout(()=>location.reload(),1200);return true}
+  catch(e){clErr(e);c2dSay('Your SkillQuest character couldn\'t be brought over: '+(e.message||e));return false}
+  finally{C2D.busy=false}}
+/* first sign-in: no 3D save on the account yet, so bring the 2D character before anything else */
+{const _cs=clStart;clStart=async function(u){try{const q=await CL.FB.db.get(clRef(clP('saves',u.uid)));if(!q.exists()){await CL.FB.db.set(clRef(clP('sess',u.uid)),{id:CL.sid,t:Date.now()});if(await c2dBring('first'))return}}catch(e){console.warn('[2d]',e)}return _cs.apply(this,arguments)}}
+/* Menu > Account: bring it over again */
+{const _ah=clAccountHTML;clAccountHTML=async function(){let h=await _ah.apply(this,arguments);if(CL.on&&CL.user)h+='<h4 style="margin-top:14px">Your SkillQuest (2D) character</h4><p class="dim">Replace this 3D character with your character from SkillQuest as it is now. This 3D character is backed up first (see Backups).</p><button class="btn" data-c2d="1" style="width:100%">Bring over my SkillQuest character</button>';return h}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-c2d]');if(!b)return;e.stopPropagation();if(!confirm('Replace this 3D character with your SkillQuest character? This one is backed up first.'))return;b.disabled=true;b.textContent='Bringing it over…';c2dBring('button')},true);
+
+/* 74. Cursors (2D section 259, its own nine drawings): Options picks the mouse pointer (Normal, Gold arrow, Sword, Wand, Gauntlet, High
+   contrast, Crosshair, Inverted crosshair, your off-hand item) and its size (Normal or Large). Saved on this device (sq3d_cur, sq3d_curL).
+   2D's controller cursor isn't copied: 3D's controller already moves a highlight through menus (61). First person hides the pointer anyway. */
+const CUR3G={"invp": ".......kk.......|.......kk.......|.......kk.......|.......kk.......|.......kk.......|.......kk.......|................|kkkkkk....kkkkkk|kkkkkk....kkkkkk|................|.......kk.......|.......kk.......|.......kk.......|.......kk.......|.......kk.......|.......kk.......", "arrow": "k...............|kk..............|kyk.............|kyyk............|kyyyk...........|kyyyyk..........|kyyyyyk.........|kyyyyyyk........|kyyyyyyyk.......|kyyyyykkkk......|kyykyyk.........|kyk.kyyk........|kk..kyyk........|k....kyyk.......|.....kyyk.......|......kk........", "sword": ".kk.............|kwsk............|.kwsk...........|..kwsk..........|...kwsk.........|....kwsk........|.....kwsk.......|......kwsk......|.......kwskk....|........kwkyk...|.........kyk....|........kykbk...|.........k.kbk..|............kyk.|.............kgk|..............k.", "wand": "...k...k........|..kyk.kYk.......|.kYyYk.k........|kyywyyk.k.......|.kYyYk.kYk......|..kykbk.k.......|.k.k.kbk........|kYk...kbk.......|.k.....kbk......|........kbk.....|.........kbk....|..........kbk...|...........kbk..|............kBk.|.............k..|................", "glove": "....kk..........|...kwwk.........|...kwwk.........|...kwwk.........|...kwwkkk.......|...kwwkwwkkk....|.kkkwwkwwkwwk...|kwwkwwkwwkwwkk..|kwwkwwwwwwwwwk..|kwwwwwwwwwwwwk..|.kwwwwwwwwwwwk..|.kwwwwwwwwwwk...|..kwwwwwwwwwk...|..kkkkkkkkkkk...|..kyyyyyyyyyk...|..kkkkkkkkkkk...", "contrast": "k...............|kk..............|kwk.............|kwwk............|kwwwk...........|kwwwwk..........|kwwwwwk.........|kwwwwwwk........|kwwwwwwwk.......|kwwwwwkkkk......|kwwkwwk.........|kwk.kwwk........|kk..kwwk........|k....kwwk.......|.....kwwk.......|......kk........", "cross": "......kkk.......|......kyk.......|......kyk.......|......kyk.......|......kyk.......|......kyk.......|kkkkkkkkkkkkkkk.|kyyyyykykyyyyyk.|kkkkkkkkkkkkkkk.|......kyk.......|......kyk.......|......kyk.......|......kyk.......|......kyk.......|......kkk.......|................", "inv": ".......ww.......|.......ww.......|.......ww.......|.......ww.......|.......ww.......|.......ww.......|................|wwwwww....wwwwww|wwwwww....wwwwww|................|.......ww.......|.......ww.......|.......ww.......|.......ww.......|.......ww.......|.......ww......."};
+const CURPAL={k:'#181018',w:'#f8f8f8',y:'#f8d048',g:'#c89028',s:'#c8d0e0',S:'#8890a8',b:'#966030',B:'#603c1e',p:'#b070e8',P:'#7040b0',r:'#e84040',Y:'#fff078'};
+const CURK=[['sys','Normal'],['arrow','Gold arrow'],['sword','Sword'],['wand','Wand'],['glove','Gauntlet'],['contrast','High contrast'],['cross','Crosshair'],['inv','Inverted crosshair'],['off','Off-hand item']];
+const CURHOT={arrow:[0,0],sword:[1,1],wand:[3,3],glove:[5,0],contrast:[0,0],cross:[7,7],inv:[8,8]};
+const CU={k:store.get('cur','sys'),big:store.get('curL',false),urls:{},off:{k:null,src:{},hot:{}}};if(!CURK.some(q=>q[0]===CU.k))CU.k='sys';
+function curUrl(k,sc){const key=k+sc;if(CU.urls[key])return CU.urls[key];const rows=CUR3G[k].split('|'),c=document.createElement('canvas');c.width=c.height=16*sc;const x=c.getContext('2d');
+  rows.forEach((r,y)=>{for(let i=0;i<16;i++){const ch=r[i];if(ch&&ch!=='.'){x.fillStyle=CURPAL[ch];x.fillRect(i*sc,y*sc,sc,sc)}}});return CU.urls[key]=c.toDataURL()}
+const curSc=()=>CU.big?3:2;
+function curOffBuild(k,done){CU.off={k,src:{},hot:{}};if(!k)return done();const im=new Image();
+  im.onload=()=>{const w=im.width||16,h=im.height||16,n=Math.max(w,h),r=document.createElement('canvas');r.width=r.height=n;const rx=r.getContext('2d');rx.imageSmoothingEnabled=false;rx.translate(0,n);rx.rotate(-Math.PI/2);rx.drawImage(im,Math.floor((n-w)/2),Math.floor((n-h)/2));
+    for(const s of[2,3]){const N=16*s,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(r,0,0,N,N);let best=[0,0],bd=1e9;
+      try{const d=x.getImageData(0,0,N,N).data;for(let y=0;y<N;y++)for(let i=0;i<N;i++)if(d[(y*N+i)*4+3]>100){const q=i*i+y*y;if(q<bd){bd=q;best=[i,y]}}}catch(e){}CU.off.src[s]=c.toDataURL();CU.off.hot[s]=best}done()};
+  im.onerror=()=>done();try{im.src=icon(k)}catch(e){done()}}
+const curSt=document.createElement('style');document.head.appendChild(curSt);
+const curInv=document.createElement('img');curInv.alt='';curInv.style.cssText='position:fixed;left:0;top:0;z-index:2147483002;pointer-events:none;display:none;image-rendering:pixelated;mix-blend-mode:difference';document.body.appendChild(curInv);
+addEventListener('pointermove',e=>{if(CU.k!=='inv'||e.pointerType==='touch')return;const s=curSc(),h=CURHOT.inv;curInv.style.display='block';curInv.style.transform='translate('+(e.clientX-h[0]*s)+'px,'+(e.clientY-h[1]*s)+'px)'},true);
+document.addEventListener('mouseleave',()=>{curInv.style.display='none'});
+function curApply(){curInv.style.display='none';const s=curSc(),T='input[type=text],input:not([type]),textarea{cursor:text!important}';
+  if(CU.k==='inv'){curInv.src=curUrl('inv',s);curInv.style.width=curInv.style.height=(16*s)+'px';curSt.textContent='html,body,*{cursor:none!important}'+T;return}
+  let c=null;if(CU.k==='off'){if(CU.off.src[s])c={src:CU.off.src[s],hx:CU.off.hot[s][0],hy:CU.off.hot[s][1]}}else if(!(CU.k==='sys'&&!CU.big)){const k=CU.k==='sys'?'arrow':CU.k,h=CURHOT[k];c={src:curUrl(k,s),hx:h[0]*s,hy:h[1]*s}}
+  curSt.textContent=c?'html,body,*{cursor:url('+c.src+') '+c.hx+' '+c.hy+',auto!important}'+T:''}
+function curSet(k,big){if(k!=null)CU.k=k;if(big!=null)CU.big=big;store.set('cur',CU.k);store.set('curL',CU.big);if(CU.k==='off')curOffBuild(S.eq&&S.eq.off||null,curApply);else curApply()}
+setInterval(()=>{if(CU.k!=='off')return;const k=S.eq&&S.eq.off||null;if(k!==CU.off.k)curOffBuild(k,curApply)},500);
+curApply();
+
+/* 75. Options, filled in to match 2D's (Jace, 9 Dec: "verify that the options hud has everything it needs"). 2D's Options has, and 3D now has:
+   Sound effects volume (− / + / ON; 3D only had on/off), Controls help ON/OFF (the Controls box), Chat SHOWN/HIDDEN, Screen shake ON/OFF,
+   the cursor (2D's nine, 74) and Cursor size, Fullscreen, Sign in with Google / Sign out, Report a bug, "Check for updates" with the
+   version (2D 130: fetches the page uncached and compares the first patch note), Start a new game, and Credits (2D 218's text).
+   Saved on this device. Still to come with multiplayer: "Show my name overhead". 2D's "Open the game in its own tab" is for its
+   Claude artifact copy only. */
+let SFXV=store.get('sfxv',1),SHAKEON=store.get('shake',true),CHATSHOWN=store.get('chatshown',true);
+{const _t=tone;tone=function(f,d,type,v,slide){return _t(f,d,type,(v==null?.06:v)*SFXV,slide)}}
+{const _n=noise;noise=function(d,v,hp){return _n(d,(v==null?.08:v)*SFXV,hp)}}
+setInterval(()=>{if(!SHAKEON&&typeof SHAKE!=='undefined'&&SHAKE>0)SHAKE=0},50);
+function optChat(){const c=$('#chat');if(c)c.style.visibility=CHATSHOWN||(typeof CHAT!=='undefined'&&CHAT.open)?'':'hidden'}setInterval(optChat,300);
+if(store.get('hintoff',false))try{$('#hint').classList.add('hidden')}catch(e){}
+const UPD={st:'',v:null};
+async function updCheck(){UPD.st='checking';renderPanel();try{const r=await fetch(location.pathname+'?upd='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const PATCH3=\[\s*\{v:'([^']+)'/);
+  if(!m)throw 0;UPD.v=m[1]!==PATCH3[0].v?m[1]:null;UPD.st=UPD.v?'new':'latest'}catch(e){UPD.st='fail'}renderPanel()}
+const optRow=(t,sub,right)=>'<div class="row" style="align-items:center"><div class="grow"><b>'+t+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>'+right+'</div>';
+const optB=(a,t,on)=>'<button class="sb" data-o="'+a+'" style="width:auto;margin:0 0 0 4px;padding:6px 10px'+(on===false?';opacity:.6':'')+'">'+t+'</button>';
+function optHTML(){const hintOn=!$('#hint').classList.contains('hidden');let h='';
+  h+=optRow('Sound effects','Volume '+Math.round(SFXV*100)+'%',optB('sfx-','−')+optB('sfx+','+')+optB('sfxon',sfxOn?'ON':'OFF',sfxOn));
+  h+=optRow('Controls help','The Controls box (H)',optB('hint',hintOn?'ON':'OFF',hintOn));
+  h+=optRow('Chat','The chat box over the game',optB('chat',CHATSHOWN?'SHOWN':'HIDDEN',CHATSHOWN));
+  h+=optRow('Screen shake','Big hits, slams and meteors',optB('shake',SHAKEON?'ON':'OFF',SHAKEON));
+  h+='<h4 style="margin:12px 0 6px">Cursor</h4><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">'+CURK.map(([k,n])=>{const img=k==='sys'?'':k==='off'?(S.eq&&S.eq.off?'<img src="'+icon(S.eq.off)+'" style="width:24px;height:24px;image-rendering:pixelated;transform:rotate(-90deg)">':''):'<img src="'+curUrl(k==='inv'?'inv':k,2)+'" style="width:24px;height:24px;image-rendering:pixelated'+(k==='inv'?';filter:invert(1)':'')+'">';
+    return'<button class="sb" data-o="cur_'+k+'" style="margin:0;padding:8px 4px;font-size:12px;'+(CU.k===k?'outline:3px solid #f8d048':'')+'">'+img+'<br>'+n+(k==='off'&&!(S.eq&&S.eq.off)?' <small>(empty)</small>':'')+'</button>'}).join('')+'</div>';
+  h+=optRow('Cursor size','',optB('curL',CU.big?'LARGE':'NORMAL'));
+  h+=optRow('Fullscreen','',optB('fs',document.fullscreenElement?'ON':'OFF',!!document.fullscreenElement));
+  if(typeof CL!=='undefined'&&CL.on)h+=CL.user?optRow('Signed in','as '+esc(CL.user.displayName||CL.user.email||''),'<button class="sb" data-cl="out" style="width:auto;margin:0;padding:6px 10px">Sign out</button>'):'<button class="sb wide primary" data-cl="in" style="margin:8px 0 0">Sign in with Google (play online)</button>';
+  h+='<button class="sb wide" data-o="bug" style="margin:8px 0 0">Report a bug</button>';
+  h+='<button class="sb wide" data-o="upd" style="margin:6px 0 0">'+(UPD.st==='checking'?'Checking…':UPD.st==='new'?'UPDATE NOW: version '+esc(UPD.v):'Check for updates')+'<br><small>'+(UPD.st==='latest'?'You have the newest version, '+esc(PATCH3[0].v)+'.':UPD.st==='fail'?'Couldn\'t check. You have version '+esc(PATCH3[0].v)+'.':'You have version '+esc(PATCH3[0].v)+'.')+'</small></button>';
+  h+='<button class="sb wide" data-o="credits" style="margin:6px 0 10px">Credits</button>';
+  return h}
+const CRED={p:null};
+async function credLoad(){if(CRED.p||typeof CL==='undefined'||!CL.user)return;try{const q=await CL.FB.db.get(clRef('pcred'));const v=q.exists()?q.val():{};CRED.p=Object.values(v).map(x=>x&&x.n).filter(Boolean).sort((a,b)=>a.localeCompare(b))}catch(e){CRED.p=[]}if(pnOpen==='credits')renderPanel()}
+function credHTML(){credLoad();const signed=typeof CL!=='undefined'&&CL.user;
+  return'<h4>Head Developer</h4><p>Jace Holman</p><h4>Lead Administrator</h4><p>Heather Holman</p><h4>Special thanks</h4><p>To my kids and nephews, for inspiring me to make SkillQuest into something they would love. And to every player who tests the game, reports bugs and shares ideas.</p>'+
+   '<h4>Patrons</h4>'+(!signed?'<p class="dim">Sign in to see the Patrons.</p>':CRED.p?(CRED.p.length?'<p class="dim">Listed alphabetically. Thank you for keeping the game going.</p><ul>'+CRED.p.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'<p class="dim">No Patrons yet.</p>'):'<p class="dim">Loading…</p>')+
+   '<h4>Music</h4><p>Instrument samples from the FluidR3_GM SoundFont by Frank Wen (CC BY 3.0).</p><h4>Lettering</h4><p>Pixelify Sans by Stefie Justprince (SIL Open Font License).</p><h4>3D engine</h4><p>three.js (MIT License).</p><button class="sb wide" data-o="back">Back</button>'}
+{const _rp=renderPanel;renderPanel=function(){if(pnOpen==='credits'){$('#ptabs').innerHTML='';$('#ptitle').textContent='Credits';$('#pbody').innerHTML=credHTML();return}
+  const r=_rp.apply(this,arguments);try{if(pnOpen==='opts'){const b=$('#pbody');if(b&&!b.querySelector('#optx')){
+    b.querySelectorAll('label.row').forEach(l=>{if(/Sound effects/.test(l.textContent))l.remove()});
+    const d=document.createElement('div');d.id='optx';d.innerHTML=optHTML();b.insertBefore(d,b.firstChild)}}}catch(e){console.warn('opts',e)}return r}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-o]');if(!b)return;e.stopPropagation();const a=b.dataset.o;sfx('pick');
+  if(a==='sfx-'||a==='sfx+'){SFXV=Math.max(0,Math.min(1,Math.round((SFXV+(a==='sfx+'?.1:-.1))*10)/10));store.set('sfxv',SFXV);if(SFXV>0&&!sfxOn){sfxOn=true;store.set('sfx',true)}}
+  else if(a==='sfxon'){sfxOn=!sfxOn;store.set('sfx',sfxOn)}
+  else if(a==='hint'){const h=$('#hint');h.classList.toggle('hidden');store.set('hintoff',h.classList.contains('hidden'))}
+  else if(a==='chat'){CHATSHOWN=!CHATSHOWN;store.set('chatshown',CHATSHOWN);optChat()}
+  else if(a==='shake'){SHAKEON=!SHAKEON;store.set('shake',SHAKEON)}
+  else if(a.startsWith('cur_'))curSet(a.slice(4),null);
+  else if(a==='curL')curSet(null,!CU.big);
+  else if(a==='fs'){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>say('This browser won\'t go fullscreen here.'))}catch(x){}setTimeout(renderPanel,300)}
+  else if(a==='bug'){closePanel();openPanel('bug');return}
+  else if(a==='upd'){if(UPD.st==='new'){try{save()}catch(x){}location.reload();return}updCheck();return}
+  else if(a==='credits'){openPanel('credits');return}
+  else if(a==='back'){openPanel('opts');return}
+  if(pnOpen==='opts'){const x=$('#optx');if(x)x.innerHTML=optHTML()}},true);
+
+/* 76. The title screen (2D section 061's, Emerald-style; Jace, 9 Dec: "there's no title screen"). The same green sky with three layers
+   of pixel clouds and twinkles, SKILLQUEST with "3D" under it, PRESS START, then the menu: CONTINUE (your name, total level, gold) or
+   NEW GAME, SIGN IN WITH GOOGLE, WIKI, OPTIONS, REPORT A BUG, and a status line. On the hosted copy you sign in to play, as on
+   skillquestmmo.com (2D's strict mode). Leaderboards (2D has them here) come with multiplayer. NEW GAME opens the character
+   creator (the old start card); a game already started never shows it again. */
+const TS3={open:true,stage:0};
+{const st=document.createElement('style');st.textContent=`
+#sq3ts{position:fixed;inset:0;z-index:95;overflow-x:hidden;overflow-y:auto;background:linear-gradient(#051e15,#0b3624 40%,#17573a 72%,#2a7a4a);color:#f8f8f8;font-family:"Pixelify Sans",monospace;display:flex;flex-direction:column;align-items:center;user-select:none;-webkit-user-select:none}
+#sq3ts .tsc{position:absolute;left:0;right:0;background-repeat:repeat-x;background-size:auto 100%;image-rendering:pixelated;pointer-events:none}
+#sq3ts .tsc.c1{top:6%;height:18vh;opacity:.45}#sq3ts .tsc.c2{bottom:10%;height:26vh;opacity:.75}#sq3ts .tsc.c3{bottom:-2%;height:20vh;opacity:1}
+#sq3ts .tssp{position:absolute;width:4px;height:4px;background:#d8f8c8;pointer-events:none;animation:tstw3 2.4s steps(2) infinite}@keyframes tstw3{50%{opacity:0}}
+#sq3ts .tslg{position:relative;margin-top:max(9vh,24px);text-align:center;z-index:2}
+#sq3ts .tsl1{font:700 clamp(40px,11vw,86px) "Pixelify Sans",monospace;letter-spacing:.06em;color:#f8d048;text-shadow:4px 4px 0 #a04818,8px 8px 0 #0a2214}
+#sq3ts .tsl2{font:700 clamp(22px,6vw,40px) "Pixelify Sans",monospace;letter-spacing:.5em;color:#f8f8f8;text-shadow:3px 3px 0 #0a2214;margin-top:4px}
+#sq3ts .tsps{position:relative;z-index:2;margin:10vh 0 0;background:none;border:0;color:#f8f8f8;font:700 clamp(20px,5.5vw,30px) "Pixelify Sans",monospace;letter-spacing:.2em;padding:10px 18px;cursor:pointer;text-shadow:3px 3px 0 #0a2214;animation:tsbl3 1.1s steps(1) infinite}@keyframes tsbl3{50%{opacity:0}}
+#sq3ts .tsmn{position:relative;z-index:2;margin-top:6vh;width:min(92vw,460px);display:none;flex-wrap:wrap;gap:8px}
+#sq3ts .tsmn button{position:relative;font:700 clamp(15px,4vw,20px) "Pixelify Sans",monospace;letter-spacing:.06em;text-align:left;padding:14px 16px 14px 30px;background:#f8f8f0;color:#303030;border:4px solid #383838;border-radius:6px;box-shadow:inset -3px -3px 0 #c8c8c0;cursor:pointer;width:100%}
+#sq3ts .tsmn button:hover::before,#sq3ts .tsmn button:focus::before{content:'▶';position:absolute;left:10px;color:#e04030}
+#sq3ts .tsmn button.half{width:calc(50% - 4px);font-size:clamp(12px,3vw,17px)}
+#sq3ts .tsci{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin-top:8px;font-weight:500;font-size:15px;color:#3058c8}#sq3ts .tsci span:nth-child(2n){color:#404040;text-align:right}
+#sq3ts .tsst{width:100%;font-size:13px;color:#e8f8e0;text-align:center;text-shadow:2px 2px 0 #0a2214;min-height:16px}
+#sq3ts .tsft{position:relative;z-index:2;margin-top:auto;width:100%;max-width:640px;display:flex;justify-content:space-between;padding:12px 8px;font-size:12px;letter-spacing:.08em;color:#c8e8c8;text-shadow:2px 2px 0 #0a2214}`;document.head.appendChild(st)}
+const tsEl3=document.createElement('div');tsEl3.id='sq3ts';
+tsEl3.innerHTML='<div class="tsc c1"></div><div class="tsc c2"></div><div class="tsc c3"></div><div class="tslg"><div class="tsl1">SKILLQUEST</div><div class="tsl2">3D</div></div>'+
+  '<button class="tsps" id="tsps3">PRESS START</button><div class="tsmn" id="tsmn3"></div><div class="tsft"><span>&copy; 2026 SKILLQUEST</span><span id="tsft3"></span></div>';
+document.body.appendChild(tsEl3);
+/* 2D's pixel clouds: three layers of soft blobs on a 2px grid */
+{const mk=(w,h,col,hi,seed,base=true)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');let r=seed;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
+  const blobs=[];for(let i=0;i<9;i++)blobs.push([rnd()*w,h*(.45+rnd()*.4),6+rnd()*14]);
+  for(let y=0;y<h;y+=2)for(let X=0;X<w;X+=2){let v=0;for(const[bx,by,br]of blobs)for(const o of[-w,0,w]){const d=Math.hypot(X+o-bx,(y-by)*1.6);if(d<br)v=Math.max(v,1-d/br)}
+   if(base&&y>h*.78)v=1;if(v>0){x.fillStyle=v>.55&&y<h*.7?hi:col;x.fillRect(X,y,2,2)}}return c.toDataURL()};
+ [['1',mk(256,40,'#1f5c3c','#2f7a4e',7,false)],['2',mk(256,48,'#2a7048','#46965e',19)],['3',mk(256,40,'#2f7a4a','#58a868',31)]].forEach(([k,u])=>{tsEl3.querySelector('.tsc.c'+k).style.backgroundImage='url('+u+')'});
+ for(let i=0;i<14;i++){const s=document.createElement('i');s.className='tssp';s.style.left=(4+Math.random()*92)+'%';s.style.top=(3+Math.random()*45)+'%';s.style.animationDelay=(-Math.random()*2.4)+'s';tsEl3.appendChild(s)}}
+let tsCl=0;setInterval(()=>{if(!TS3.open)return;tsCl+=1;tsEl3.querySelectorAll('.tsc').forEach((e,i)=>e.style.backgroundPosition=(-tsCl*(i+1)*.5)+'px 0')},60);
+const tsHasSave=()=>{const s=store.get('save',null);return!!(s&&s.name)};
+const tsTotal=()=>{let t=0;for(let i=0;i<16;i++)t+=lv(i);return t};
+function tsMenu3(){if(!TS3.open)return;const gate=typeof CL!=='undefined'&&CL.on&&!(CL.user&&CL.ready);let h='';const btn=(a,html,c)=>{h+='<button data-ts="'+a+'"'+(c?' class="'+c+'"':'')+'>'+html+'</button>'};
+  if(!gate){if(tsHasSave())btn('go','CONTINUE<div class="tsci"><span>PLAYER</span><span>'+esc(S.name||'?')+'</span><span>TOTAL LV</span><span>'+tsTotal()+'</span><span>GOLD</span><span>'+(S.gold|0).toLocaleString()+'</span></div>');else btn('new','NEW GAME')}
+  if(typeof CL!=='undefined'&&CL.on&&!CL.user)btn('in','SIGN IN WITH GOOGLE');
+  btn('wk','WIKI'+(typeof wkNew3==='function'&&wkNew3()?' · NEW!':''),'half');btn('opt','OPTIONS','half');btn('bug','REPORT A BUG','half');btn('imp','IMPORT A FILE','half');
+  const st=typeof CL==='undefined'||!CL.on?'':CL.err?CL.err:!CL.FB?'Connecting…':!CL.known?'Connecting…':!CL.user?'Sign in with Google to play. Your character is saved to your Google account, on every device.':!CL.ready?'Loading your save…':'Online as '+(CL.user.displayName||'').split(' ')[0];
+  h+='<div class="tsst">'+esc(st)+'</div>';const m=$('#tsmn3');if(m.innerHTML!==h)m.innerHTML=h}
+function tsStage3(n){TS3.stage=n;$('#tsps3').style.display=n?'none':'block';$('#tsmn3').style.display=n?'flex':'none';if(n)tsMenu3()}
+function tsHide(){tsEl3.style.display='none'}function tsShow(){if(started)return;TS3.open=true;tsEl3.style.display='flex';tsStage3(1)}
+function tsClose3(){TS3.open=false;tsEl3.style.display='none'}
+$('#tsps3').onclick=()=>{try{audioOn()}catch(e){}sfx('pick');tsStage3(1)};
+tsEl3.addEventListener('click',e=>{if(TS3.stage===0&&e.target.id!=='tsps3'){$('#tsps3').click();return}const b=e.target.closest('[data-ts]');if(!b)return;const a=b.dataset.ts;sfx('pick');
+  if(a==='go'){tsClose3();$('#cont').click()}
+  else if(a==='new'){tsClose3();$('#start').classList.remove('hidden');try{$('#newChar').click()}catch(x){}$('#cont').classList.add('hidden');$('#impBtn').classList.add('hidden');$('#newChar').classList.add('hidden');const cb=$('#clBox');if(cb)cb.style.display='none'}
+  else if(a==='in')clSignIn();
+  else if(a==='wk'){tsHide();openWiki(wkNew3()?'patch':null)}
+  else if(a==='opt'){tsHide();openPanel('opts')}
+  else if(a==='bug'){tsHide();openPanel('bug')}
+  else if(a==='imp'){tsHide();$('#start').classList.remove('hidden');$('#impBtn').click()}});
+document.addEventListener('keydown',e=>{if(!started&&TS3.open&&e.key==='Escape'&&pnOpen){e.preventDefault();e.stopImmediatePropagation();closePanel();return}if(!TS3.open||tsEl3.style.display==='none')return;if(TS3.stage===0&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopImmediatePropagation();$('#tsps3').click()}},true);
+/* coming back to the title from Options, the wiki or the bug box before the game has started */
+{const _cp=closePanel;closePanel=function(){const r=_cp.apply(this,arguments);if(!started&&TS3.open&&$('#start').classList.contains('hidden'))tsShow();return r}}
+{const _cw=closeWiki;closeWiki=function(){const r=_cw.apply(this,arguments);if(!started&&TS3.open)tsShow();return r}}
+setInterval(tsMenu3,500);
+{const _sp=startPlaying;startPlaying=function(){tsClose3();return _sp.apply(this,arguments)}}
+/* the old start card stays hidden behind the title until NEW GAME */
+try{$('#start').classList.add('hidden')}catch(e){}
 
 /* 98. Apply the Dev Suite's changes (55): baked ones for everyone, plus the developer's own device edits, before the game starts.
    Runs after every data module so the tables exist; most of the game reads them when it needs them, so patched values take effect. */

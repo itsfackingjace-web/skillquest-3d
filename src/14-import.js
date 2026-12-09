@@ -24,7 +24,7 @@ function importRecord(r){if(!r||r.v!==1)throw new Error('Not a SkillQuest record
   if(i<0)i=QUESTS.findIndex(x=>!done.has(x.n)&&!(x.type==='chess'&&later(x)));if(i<0)i=QUESTS.length;
   S.q={i,acc:!!(q.cur&&q.cur.n===(QUESTS[i]||{}).n&&q.cur.on),prog:q.cur&&q.cur.n===(QUESTS[i]||{}).n?q.cur.k|0:0,night:0};
   if(r.side)keep.fields.side=r.side;
-  S.side={};for(const t of SIDEKEYS){const s=(r.side||{})[t];if(s)S.side[t]={i:s.done?VSIDE[t].length:s.i|0,on:!!s.on&&!s.done,prog:s.k|0};if(Array.isArray(s.seen)&&S.side[t].on)S.side[t].seen=s.seen.filter(x=>typeof x==='string').slice(0,10)}
+  S.side={};for(const t of SIDEKEYS){const s=(r.side||{})[t];if(s)S.side[t]={i:s.done?VSIDE[t].length:s.i|0,on:!!s.on&&!s.done,prog:s.k|0};if(s&&Array.isArray(s.seen)&&S.side[t].on)S.side[t].seen=s.seen.filter(x=>typeof x==='string').slice(0,10)}
   /* boat, routes and upgrades */
   if(r.travel){S.boat=r.travel.boat?1:0;S.routes={};for(const id of r.travel.islands||[])if(REG[id])S.routes[id]=1;S.up={};for(const u of r.travel.upgrades||[])S.up[u]=1;S.voy={};for(const[k,v]of Object.entries(r.travel.voyages||{}))S.voy[k]=v===99||v==='done'?'done':v?'on':undefined}
   /* perks: the export gives {bySkill:{"<skill name>":{level:'a'|'b'|'c'}}, wcv, mnv}; trees from before Woodcutting v2 / Mining v1 are given back to pick again, as in 2D */
