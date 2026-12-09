@@ -73,7 +73,8 @@ input[type=text]{min-height:44px;width:100%;padding:0 12px;border-radius:10px;bo
 #sm{position:fixed;z-index:30;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));width:min(400px,calc(100vw - 20px));padding:10px 6px}
 #sm button{display:inline-block;vertical-align:top;width:50%;background:none;border:0;padding:8px 8px 8px 30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;font:500 20px var(--pf);color:var(--ink);text-shadow:1px 1px 0 var(--sh);position:relative;cursor:pointer;min-height:40px}
 #sm button.on::before{content:"";position:absolute;left:12px;top:50%;margin-top:-7px;border-style:solid;border-width:7px 0 7px 10px;border-color:transparent transparent transparent var(--ink)}
-@media(max-width:430px){#sm button{font-size:17px;padding-left:26px}#sm button.on::before{left:9px}}
+#sm{max-height:calc(100dvh - 20px);overflow-y:auto}
+@media(max-width:430px){#sm button{font-size:15px;padding:7px 4px 7px 22px;white-space:normal;line-height:1.15;overflow:visible}#sm button.on::before{left:7px}}
 #msg{position:absolute;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 4px);transform:translateX(-50%);width:min(564px,calc(100vw - 40px));height:calc(56*var(--u));padding:0 calc(46*var(--u)) 0 calc(18*var(--u));display:flex;flex-direction:column;justify-content:center;font:600 calc(15*var(--u))/1.15 var(--pf);cursor:pointer;z-index:4}
 #msg::before,#msg::after{content:"";position:absolute;top:-5px;bottom:-5px;width:10px;border:2px solid var(--edge);background:linear-gradient(90deg,var(--lo),var(--hi) 45%,var(--lo))}#msg::before{left:-7px}#msg::after{right:-7px}
 #msg .ln{white-space:nowrap;overflow:hidden;min-height:1.15em}#msgArr{position:absolute;right:calc(16*var(--u));bottom:calc(10*var(--u));border-style:solid;border-width:6px 5px 0 5px;border-color:#e04830 transparent transparent;visibility:hidden}#msgArr.on{visibility:visible;animation:blink .7s steps(1) infinite}@keyframes blink{50%{visibility:hidden}}
@@ -182,6 +183,8 @@ input[type=range]{accent-color:#c88a20;width:160px}input[type=checkbox]{width:22
 #phead{padding:10px 10px 6px 14px}#ptitle{font:700 20px var(--pf);letter-spacing:1px;text-transform:uppercase}
 #pclose{min-width:34px!important;width:34px;min-height:34px;height:34px;padding:0;border-radius:3px;border:2px solid var(--edge);background:linear-gradient(var(--top),var(--bot));box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo);font:700 15px var(--pf)}
 #ptabs{display:flex;gap:4px;padding:0 12px 8px}#ptabs:empty{display:none}
+/* 9 Dec (Jace's iPhone): the sheet is a column with a set height, so a tall bag squeezed the tab strip and cut the tabs in half; the head and tabs keep their size, the body scrolls */
+#phead,#ptabs{flex-shrink:0}#pbody{flex:1 1 auto;min-height:0}
 .tab{flex:1 0 auto;min-height:34px;border:2px solid var(--edge);border-radius:3px;background:var(--parch2);color:var(--ink);font:700 12px var(--pf);letter-spacing:.3px;text-transform:uppercase;text-shadow:none;padding:0 8px}.tab.on{background:var(--tabOn);color:var(--parch)}
 #pbody{background:transparent;border-top:0;padding:4px 12px 14px;font-family:var(--pf)}
 #pbody h4{font:700 15px var(--pf)}
@@ -4323,7 +4326,11 @@ const RMOFF=k=>DUNS[k].cell;
   const G=new Uint8Array(R.w*R.h);for(let y=0;y<R.h;y++)for(let x=0;x<R.w;x++)G[y*R.w+x]=y<2||R.solid.has(y*R.w+x)?1:0;
   F={k,f:0,D,G,W:R.w,H:R.h,ex:R.ex,ox:c.ox,oz:c.oz,rnd:dRng(k),torch:new Map(),room:R};FLOORS.set(key,F);return F}}
 /* the room in blocks: a checked floor, tall back and side walls, a low front wall with the doorway, and no roof so the camera sees in */
-const roomAt=(vx,vz)=>{if(vz<RMZ)return null;const c=Math.floor((vx-DOX)/RMCELL),r=Math.floor((vz-RMZ)/RMCELL);if(c<0||c>=RMCOLS)return null;const I=RMINST[r*RMCOLS+c];return I?floorOf(I.k,0):null};
+/* a room bigger than its 60-voxel slot (the castle hall is 22 tiles, 66 voxels) spills into the slots to its right and below: those
+   points belong to it too, or the far walls and floor are never built (Jace, 9 Dec: "I'm able to walk right off the edge of my floor") */
+const roomAt=(vx,vz)=>{if(vz<RMZ)return null;const c=Math.floor((vx-DOX)/RMCELL),r=Math.floor((vz-RMZ)/RMCELL);let own=null;
+  for(const[dc,dr]of[[0,0],[-1,0],[0,-1],[-1,-1]]){const cc=c+dc,rr=r+dr;if(cc<0||cc>=RMCOLS||rr<0)continue;const I=RMINST[rr*RMCOLS+cc];if(!I)continue;const F=floorOf(I.k,0);
+    const inside=vx>=F.ox-2&&vx<=F.ox+F.W*TV+2&&vz>=F.oz-2&&vz<=F.oz+F.H*TV+2;if(inside)return F;if(!dc&&!dr)own=F}return own};
 {const _dc=dunCol;dunCol=function(vx,vz){if(vz<RMZ)return _dc(vx,vz);const F=roomAt(vx,vz);if(!F)return null;const lx=vx-F.ox,lz=vz-F.oz,tx=Math.floor(lx/TV),tz=Math.floor(lz/TV);return{F,open:tx>=0&&tz>=2&&tx<F.W&&tz<F.H,tx,tz}}}
 const RWH=8;/* wall height in voxels (4 m) */
 {const _gd=genDunChunk;genDunChunk=function(cx,cz){if(cz*CS+CS<=RMZ)return _gd(cx,cz);const d=new Uint8Array(CS*CS*H),x0=cx*CS,z0=cz*CS;
@@ -4457,7 +4464,7 @@ const yardAt=(vx,vz)=>{for(const id in YARDI){const F=floorOf(YARDI[id].k,0);if(
 {const _gd=genDunChunk;genDunChunk=function(cx,cz){if(cz*CS+CS<=YZ)return _gd(cx,cz);const d=new Uint8Array(CS*CS*H),x0=cx*CS,z0=cz*CS;
   for(let z=0;z<CS;z++)for(let x=0;x<CS;x++){const vx=x0+x,vz=z0+z,F=yardAt(vx,vz);if(!F)continue;const Y=F.room,lx=vx-F.ox,lz=vz-F.oz,tx=Math.floor(lx/TV),tz=Math.floor(lz/TV);const put=(y0,y1,id)=>{for(let y=y0;y<=y1;y++)d[(y*CS+z)*CS+x]=id};
     if(tx>=0&&tz>=0&&tx<Y.w&&tz<Y.h){const c=Y.lay[tz*Y.w+tx];if(c==='w'){put(FY-4,FY-2,SAND);put(FY-1,FY,WATER)}else put(FY-4,FY,c==='p'?COBBLE:c==='P'?PATH:GRASS)}
-    else{put(FY-4,FY,GRASS);if(lx>=-1&&lx<=Y.w*TV&&lz>=-1&&lz<=Y.h*TV&&!(tz<0&&lz>=-1))put(FY+1,FY+3,DWALL)}}
+    else{put(FY-4,FY,GRASS);if(lx>=-1&&lx<=Y.w*TV&&lz>=-1&&lz<=Y.h*TV)put(FY+1,FY+3,DWALL)/* the back too (9 Dec): the house or castle wall only covers the middle, so the sides of the back edge were open */}}
   return{cx,cz,data:d,tint:new Float32Array(CS*CS),lo:FY-5,hi:FY+6,mesh:null,water:null}}}
 /* ---------- furniture models (on top of 30's room furniture) ---------- */
 function hfModel(t){const g=new T.Group(),B=(W,Hh,D,c,x=0,y=0,z=0,m)=>part(W,Hh,D,c,x,y+Hh/2,z,g,m),glow=c=>new T.MeshBasicMaterial({color:c});

@@ -28,7 +28,11 @@ const RMOFF=k=>DUNS[k].cell;
   const G=new Uint8Array(R.w*R.h);for(let y=0;y<R.h;y++)for(let x=0;x<R.w;x++)G[y*R.w+x]=y<2||R.solid.has(y*R.w+x)?1:0;
   F={k,f:0,D,G,W:R.w,H:R.h,ex:R.ex,ox:c.ox,oz:c.oz,rnd:dRng(k),torch:new Map(),room:R};FLOORS.set(key,F);return F}}
 /* the room in blocks: a checked floor, tall back and side walls, a low front wall with the doorway, and no roof so the camera sees in */
-const roomAt=(vx,vz)=>{if(vz<RMZ)return null;const c=Math.floor((vx-DOX)/RMCELL),r=Math.floor((vz-RMZ)/RMCELL);if(c<0||c>=RMCOLS)return null;const I=RMINST[r*RMCOLS+c];return I?floorOf(I.k,0):null};
+/* a room bigger than its 60-voxel slot (the castle hall is 22 tiles, 66 voxels) spills into the slots to its right and below: those
+   points belong to it too, or the far walls and floor are never built (Jace, 9 Dec: "I'm able to walk right off the edge of my floor") */
+const roomAt=(vx,vz)=>{if(vz<RMZ)return null;const c=Math.floor((vx-DOX)/RMCELL),r=Math.floor((vz-RMZ)/RMCELL);let own=null;
+  for(const[dc,dr]of[[0,0],[-1,0],[0,-1],[-1,-1]]){const cc=c+dc,rr=r+dr;if(cc<0||cc>=RMCOLS||rr<0)continue;const I=RMINST[rr*RMCOLS+cc];if(!I)continue;const F=floorOf(I.k,0);
+    const inside=vx>=F.ox-2&&vx<=F.ox+F.W*TV+2&&vz>=F.oz-2&&vz<=F.oz+F.H*TV+2;if(inside)return F;if(!dc&&!dr)own=F}return own};
 {const _dc=dunCol;dunCol=function(vx,vz){if(vz<RMZ)return _dc(vx,vz);const F=roomAt(vx,vz);if(!F)return null;const lx=vx-F.ox,lz=vz-F.oz,tx=Math.floor(lx/TV),tz=Math.floor(lz/TV);return{F,open:tx>=0&&tz>=2&&tx<F.W&&tz<F.H,tx,tz}}}
 const RWH=8;/* wall height in voxels (4 m) */
 {const _gd=genDunChunk;genDunChunk=function(cx,cz){if(cz*CS+CS<=RMZ)return _gd(cx,cz);const d=new Uint8Array(CS*CS*H),x0=cx*CS,z0=cz*CS;

@@ -32,7 +32,7 @@ const yardAt=(vx,vz)=>{for(const id in YARDI){const F=floorOf(YARDI[id].k,0);if(
 {const _gd=genDunChunk;genDunChunk=function(cx,cz){if(cz*CS+CS<=YZ)return _gd(cx,cz);const d=new Uint8Array(CS*CS*H),x0=cx*CS,z0=cz*CS;
   for(let z=0;z<CS;z++)for(let x=0;x<CS;x++){const vx=x0+x,vz=z0+z,F=yardAt(vx,vz);if(!F)continue;const Y=F.room,lx=vx-F.ox,lz=vz-F.oz,tx=Math.floor(lx/TV),tz=Math.floor(lz/TV);const put=(y0,y1,id)=>{for(let y=y0;y<=y1;y++)d[(y*CS+z)*CS+x]=id};
     if(tx>=0&&tz>=0&&tx<Y.w&&tz<Y.h){const c=Y.lay[tz*Y.w+tx];if(c==='w'){put(FY-4,FY-2,SAND);put(FY-1,FY,WATER)}else put(FY-4,FY,c==='p'?COBBLE:c==='P'?PATH:GRASS)}
-    else{put(FY-4,FY,GRASS);if(lx>=-1&&lx<=Y.w*TV&&lz>=-1&&lz<=Y.h*TV&&!(tz<0&&lz>=-1))put(FY+1,FY+3,DWALL)}}
+    else{put(FY-4,FY,GRASS);if(lx>=-1&&lx<=Y.w*TV&&lz>=-1&&lz<=Y.h*TV)put(FY+1,FY+3,DWALL)/* the back too (9 Dec): the house or castle wall only covers the middle, so the sides of the back edge were open */}}
   return{cx,cz,data:d,tint:new Float32Array(CS*CS),lo:FY-5,hi:FY+6,mesh:null,water:null}}}
 /* ---------- furniture models (on top of 30's room furniture) ---------- */
 function hfModel(t){const g=new T.Group(),B=(W,Hh,D,c,x=0,y=0,z=0,m)=>part(W,Hh,D,c,x,y+Hh/2,z,g,m),glow=c=>new T.MeshBasicMaterial({color:c});
