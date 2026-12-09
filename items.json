@@ -1,0 +1,1097 @@
+{
+"wood": {
+"n": "Wood",
+"d": "Chopped from trees. Used for campfires, crafting and as furnace fuel.",
+"v": 2,
+"eq": null
+},
+"oaklog": {
+"n": "Oak logs",
+"d": "Heavy oak. Sells well, and burns longer in a campfire.",
+"v": 8,
+"eq": null
+},
+"willowlog": {
+"n": "Willow logs",
+"d": "Light, springy wood.",
+"v": 14,
+"eq": null
+},
+"maplelog": {
+"n": "Maple logs",
+"d": "Fine-grained wood that sells for a good price.",
+"v": 24,
+"eq": null
+},
+"yewlog": {
+"n": "Yew logs",
+"d": "Rare, prized wood.",
+"v": 40,
+"eq": null
+},
+"heartwood": {
+"n": "Heartwood",
+"d": "Rare, deep-amber wood from the heart of an old tree. Sells for a good price.",
+"v": 60,
+"eq": null
+},
+"stone": {
+"n": "Stone",
+"d": "Mined from rocks. Used for campfires, crafting and steel.",
+"v": 3,
+"eq": null
+},
+"iron": {
+"n": "Iron ore",
+"d": "From iron veins (Mining 5), with a stone pickaxe or better. Smelt it into iron bars at a furnace.",
+"v": 12,
+"eq": null
+},
+"goldore": {
+"n": "Gold ore",
+"d": "Smelt into gold bars at a furnace (Smithing 30).",
+"v": 21,
+"eq": null
+},
+"mithore": {
+"n": "Mithril ore",
+"d": "A light blue metal. Smelt at a furnace (Smithing 45).",
+"v": 32,
+"eq": null
+},
+"adamore": {
+"n": "Adamant ore",
+"d": "A tough green metal. Smelt at a furnace (Smithing 60).",
+"v": 50,
+"eq": null
+},
+"sapphire": {
+"n": "Sapphire",
+"d": "A brilliant blue gem. Sell it for gold. (Uncommon)",
+"v": 120,
+"eq": null
+},
+"emerald": {
+"n": "Emerald",
+"d": "A flawless green gem. Sell it for gold. (Uncommon)",
+"v": 150,
+"eq": null
+},
+"ruby": {
+"n": "Ruby",
+"d": "A deep red gem. Sell it for gold. (Rare)",
+"v": 200,
+"eq": null
+},
+"diamond": {
+"n": "Diamond",
+"d": "The rarest gem of all. Sells for a fortune. (Epic)",
+"v": 450,
+"eq": null
+},
+"berry": {
+"n": "Berries",
+"d": "Food +18. Sweet wild berries. Restores a little food.",
+"v": 1,
+"eq": null
+},
+"nuts": {
+"n": "Nuts",
+"d": "Hazelnuts from a hazel bush. A handful fills you up; roast them at a campfire.",
+"v": 5,
+"eq": null
+},
+"cfruit": {
+"n": "Cactus fruit",
+"d": "Sweet, prickly fruit from a cactus. Eat it raw, or sell it.",
+"v": 4,
+"eq": null
+},
+"shroom": {
+"n": "Mushrooms",
+"d": "Wild mushrooms from the forest floor. Better cooked.",
+"v": 6,
+"eq": null
+},
+"honey": {
+"n": "Wild honey",
+"d": "Heals 2 HP \u00b7 Food +50. A rare forager's find. Eat it to heal 2 hearts and fill up.",
+"v": 30,
+"eq": null
+},
+"shrimp": {
+"n": "Raw shrimp",
+"d": "Caught at the shoreline. Cook it at a campfire (Cooking 1).",
+"v": 3,
+"eq": null
+},
+"trout": {
+"n": "Raw trout",
+"d": "Caught at the shoreline. Cook it at a campfire (Cooking 10).",
+"v": 8,
+"eq": null
+},
+"salmon": {
+"n": "Raw salmon",
+"d": "Caught at the shoreline. Cook it at a campfire (Cooking 20).",
+"v": 12,
+"eq": null
+},
+"swordfish": {
+"n": "Raw swordfish",
+"d": "Caught at the shoreline. Cook it at a campfire (Cooking 35).",
+"v": 20,
+"eq": null
+},
+"rainbow": {
+"n": "Rainbow fish",
+"d": "A shimmering rare fish. It only bites in the sparkling water around Gull Rock. Cook it at Cooking 25.",
+"v": 60,
+"eq": null
+},
+"meat": {
+"n": "Raw meat",
+"d": "Food +20. Dropped by slimes. Cook it at a campfire before eating.",
+"v": 4,
+"eq": null
+},
+"pelt": {
+"n": "Wolf pelt",
+"d": "Thick fur from a snow wolf. The desert trader pays well for it.",
+"v": 15,
+"eq": null
+},
+"bone": {
+"n": "Bone",
+"d": "An old bone from a desert skeleton. The desert trader collects them.",
+"v": 5,
+"eq": null
+},
+"wheatseed": {
+"n": "Wheat seeds",
+"d": "Plant on tilled soil, then water. Grows into wheat.",
+"v": 1,
+"eq": null
+},
+"carrotseed": {
+"n": "Carrot seeds",
+"d": "Plant on tilled soil (Farming 5). Grows into carrots.",
+"v": 2,
+"eq": null
+},
+"pumpkinseed": {
+"n": "Pumpkin seeds",
+"d": "Plant on tilled soil (Farming 15). Grows into a big pumpkin.",
+"v": 5,
+"eq": null
+},
+"wheat": {
+"n": "Wheat",
+"d": "Golden wheat. Bake it into bread at a campfire (Cooking 5).",
+"v": 4,
+"eq": null
+},
+"carrot": {
+"n": "Carrot",
+"d": "Food +15. A crunchy carrot. Roast it at a campfire (Cooking 8), or eat it raw.",
+"v": 6,
+"eq": null
+},
+"pumpkin": {
+"n": "Pumpkin",
+"d": "A huge pumpkin. Bake it into a pie at a campfire (Cooking 15).",
+"v": 18,
+"eq": null
+},
+"goldcrop": {
+"n": "Golden produce",
+"d": "A rare, gleaming crop. Sells for a lot of gold.",
+"v": 120,
+"eq": null
+},
+"cooked": {
+"n": "Cooked meat",
+"d": "Heals 2 HP \u00b7 Food +60. Hearty cooked meat. Restores food and 2 hearts.",
+"v": 8,
+"eq": null
+},
+"cshrimp": {
+"n": "Cooked shrimp",
+"d": "Heals 1 HP \u00b7 Food +30. Restores food and 1 heart.",
+"v": 6,
+"eq": null
+},
+"ctrout": {
+"n": "Cooked trout",
+"d": "Heals 2 HP \u00b7 Food +45. Restores food and 2 hearts.",
+"v": 14,
+"eq": null
+},
+"csalmon": {
+"n": "Cooked salmon",
+"d": "Heals 3 HP \u00b7 Food +60. Restores food and 3 hearts.",
+"v": 20,
+"eq": null
+},
+"cswordfish": {
+"n": "Cooked swordfish",
+"d": "Heals 4 HP \u00b7 Food +80. Restores food and 4 hearts.",
+"v": 34,
+"eq": null
+},
+"crainbow": {
+"n": "Cooked rainbow fish",
+"d": "Heals 5 HP \u00b7 Food +90. A feast fit for a captain. Restores 5 hearts and lots of food.",
+"v": 90,
+"eq": null
+},
+"bread": {
+"n": "Bread",
+"d": "Heals 2 HP \u00b7 Food +55. Fresh bread. Restores food and 2 hearts.",
+"v": 12,
+"eq": null
+},
+"rcarrot": {
+"n": "Roasted carrot",
+"d": "Heals 1 HP \u00b7 Food +40. A sweet roasted carrot. Restores food and 1 heart.",
+"v": 10,
+"eq": null
+},
+"pie": {
+"n": "Pumpkin pie",
+"d": "Heals 4 HP \u00b7 Food +90. Pumpkin pie! Restores lots of food and 4 hearts.",
+"v": 40,
+"eq": null
+},
+"cshroom": {
+"n": "Roasted mushrooms",
+"d": "Mushrooms roasted over a fire. Heals 2 hearts.",
+"v": 14,
+"eq": null
+},
+"rnuts": {
+"n": "Roasted nuts",
+"d": "Toasty and filling. Heals 1 heart.",
+"v": 11,
+"eq": null
+},
+"stew": {
+"n": "Fish stew",
+"d": "Heals 3 HP \u00b7 Food +70. Rosa's famous fish stew from the Gull's Rest. Fills you up and heals.",
+"v": 6,
+"eq": null
+},
+"ibar": {
+"n": "Iron bar",
+"d": "Smelted iron. Forge it into daggers, armour, tools, arrows and bows at an anvil.",
+"v": 20,
+"eq": null
+},
+"sbar": {
+"n": "Steel bar",
+"d": "Strong steel. Forges steel armor and tools at the anvil.",
+"v": 50,
+"eq": null
+},
+"gbar": {
+"n": "Gold bar",
+"d": "A gleaming bar. Merchants pay well for it.",
+"v": 60,
+"eq": null
+},
+"mbar": {
+"n": "Mithril bar",
+"d": "Light and strong.",
+"v": 90,
+"eq": null
+},
+"abar": {
+"n": "Adamant bar",
+"d": "Very hard to work.",
+"v": 140,
+"eq": null
+},
+"arrow": {
+"n": "Arrows",
+"d": "Wooden arrows with stone tips. With a bow, HIT shoots at enemies in front of you that are out of sword reach.",
+"v": 1,
+"eq": null
+},
+"iarrow": {
+"n": "Iron arrows",
+"d": "Iron-tipped arrows. They hit harder than plain ones and are used first.",
+"v": 3,
+"eq": null
+},
+"mitharrow": {
+"n": "Mithril arrows",
+"d": "Arrows with mithril heads: +1 damage over iron arrows (+2 over plain arrows). Any bow shoots your best arrows first.",
+"v": 12,
+"eq": null
+},
+"adarrow": {
+"n": "Adamant arrows",
+"d": "Arrows with adamant heads: +2 damage over iron arrows (+3 over plain arrows). Any bow shoots your best arrows first.",
+"v": 22,
+"eq": null
+},
+"bowl": {
+"n": "Wooden bowl",
+"d": "Crafted goods. The general store buys these for 5 gold.",
+"v": 5,
+"eq": null
+},
+"jam": {
+"n": "Berry jam",
+"d": "Crafted goods. The general store buys these for 9 gold.",
+"v": 9,
+"eq": null
+},
+"brick": {
+"n": "Stone brick",
+"d": "Crafted goods. The general store buys these for 10 gold.",
+"v": 10,
+"eq": null
+},
+"statue": {
+"n": "Stone statue",
+"d": "Crafted goods. The general store buys these for 32 gold.",
+"v": 32,
+"eq": null
+},
+"nails": {
+"n": "Iron nails",
+"d": "Crafted goods. The general store buys these for 24 gold.",
+"v": 24,
+"eq": null
+},
+"lantern": {
+"n": "Iron lantern",
+"d": "Crafted goods. The general store buys these for 55 gold.",
+"v": 55,
+"eq": null
+},
+"pot_heal": {
+"n": "Healing potion",
+"d": "Restores all your HP.",
+"v": 50,
+"eq": null
+},
+"pot_str": {
+"n": "Strength potion",
+"d": "+2 melee damage for 2 minutes.",
+"v": 100,
+"eq": null
+},
+"pot_swift": {
+"n": "Swiftness potion",
+"d": "Sprint without spending extra food for 2 minutes.",
+"v": 83,
+"eq": null
+},
+"pot_iron": {
+"n": "Iron skin potion",
+"d": "+15% block chance for 2 minutes.",
+"v": 100,
+"eq": null
+},
+"idag": {
+"n": "Iron dagger",
+"d": "Iron dagger: an off-hand weapon. +1 melee damage, and your ULT uses the potion you pin in your bag (\u2605 DAGGER ULT). Upgrades at a Blacksmith's bench: 10 of these make a +1 (Smithing 11), 10 of the +1 a +2 (21) and 10 of the +2 a +3 (31).",
+"v": 32,
+"eq": {
+"slot": "off",
+"kind": "dagger",
+"dt": 1,
+"n": "Iron dagger",
+"ic": "dagger",
+"col": "#c8ccd8",
+"v": 32
+}
+},
+"sdag": {
+"n": "Steel dagger",
+"d": "Steel dagger: an off-hand weapon. +2 melee damage, and your ULT uses the potion you pin in your bag (\u2605 DAGGER ULT). Upgrades at a Blacksmith's bench: 10 of these make a +1 (Smithing 30), 10 of the +1 a +2 (40) and 10 of the +2 a +3 (50).",
+"v": 85,
+"eq": {
+"slot": "off",
+"kind": "dagger",
+"dt": 2,
+"n": "Steel dagger",
+"ic": "dagger",
+"col": "#e0e4f0",
+"v": 85
+}
+},
+"coin": {
+"n": "Ancient coin",
+"d": "An old gold coin from the deep. Sells for a good price. (Common)",
+"v": 40,
+"eq": null
+},
+"elixir": {
+"n": "Elixir of Life",
+"d": "Keep it in your bag: if you would fall, it saves you once with full health and mana. (Epic)",
+"v": 300,
+"eq": null
+},
+"eq_axe1": {
+"n": "Wooden axe",
+"d": "Chopping power 1: every chop takes 1 off a tree's toughness, so a plain tree falls in 3 chops and a yew in 20. A tool for your tool belt: equip it from your Bag or the equipment screen.",
+"v": 2,
+"eq": {
+"slot": "axe",
+"tier": 1,
+"n": "Wooden axe",
+"ic": "axe",
+"col": "#b07838",
+"v": 2
+}
+},
+"eq_axe2": {
+"n": "Stone axe",
+"d": "Chopping power 1.25: every chop takes 1.25 off a tree's toughness, so a plain tree falls in 2.4 chops and a yew in 16. A tool for your tool belt: equip it from your Bag or the equipment screen.",
+"v": 6,
+"eq": {
+"slot": "axe",
+"tier": 2,
+"n": "Stone axe",
+"ic": "axe",
+"col": "#a8a8b0",
+"v": 6
+}
+},
+"eq_axe3": {
+"n": "Iron axe",
+"d": "Chopping power 1.5: every chop takes 1.5 off a tree's toughness, so a plain tree falls in 2 chops and a yew in 13.3. A tool for your tool belt: equip it from your Bag or the equipment screen. Upgrades at a Blacksmith's bench: 10 of these make a +1 (Smithing 15), 10 of the +1 a +2 (25) and 10 of the +2 a +3 (35).",
+"v": 20,
+"eq": {
+"slot": "axe",
+"tier": 3,
+"n": "Iron axe",
+"ic": "axe",
+"col": "#d8e0e8",
+"v": 20
+}
+},
+"eq_axe4": {
+"n": "Steel axe",
+"d": "Chopping power 1.75: every chop takes 1.75 off a tree's toughness, so a plain tree falls in 1.7 chops and a yew in 11.4. A tool for your tool belt: equip it from your Bag or the equipment screen. Upgrades at a Blacksmith's bench: 10 of these make a +1 (Smithing 35), 10 of the +1 a +2 (45) and 10 of the +2 a +3 (55).",
+"v": 60,
+"eq": {
+"slot": "axe",
+"tier": 4,
+"n": "Steel axe",
+"ic": "axe",
+"col": "#88a8d8",
+"v": 60
+}
+},
+"eq_axe6": {
+"n": "Mithril axe",
+"d": "Chopping power 2.25: every chop takes 2.25 off a tree's toughness, so a plain tree falls in 1.3 chops and a yew in 8.9. Needs Woodcutting 30. A tool for your tool belt: equip it from your Bag or the equipment screen. Upgrades at a Blacksmith's bench: 10 of these make a +1 (Smithing 62), 10 of the +1 a +2 (72) and 10 of the +2 a +3 (82).",
+"v": 320,
+"eq": {
+"slot": "axe",
+"tier": 6,
+"n": "Mithril axe",
+"ic": "axe",
+"col": "#7888e0",
+"v": 320,
+"req": {
+"s": 1,
+"l": 30
+}
+}
+},
+"eq_axe7": {
+"n": "Adamant axe",
+"d": "Chopping power 2.5: every chop takes 2.5 off a tree's toughness, so a plain tree falls in 1.3 chops and a yew in 8. Needs Woodcutting 45. A tool for your tool belt: equip it from your Bag or the equipment screen. Upgrades at a Blacksmith's bench: 10 of these make a +1 (Smithing 77), 10 of the +1 a +2 (87) and 10 of the +2 a +3 (97).",
+"v": 640,
+"eq": {
+"slot": "axe",
+"tier": 7,
+"n": "Adamant axe",
+"ic": "axe",
+"col": "#48b060",
+"v": 640,
+"req": {
+"s": 1,
+"l": 45
+}
+}
+},
+"eq_pick1": {
+"n": "Wooden pickaxe",
+"d": "A pickaxe with mining power 1: mines rocks for stone (3 swings a rock of rock (stone)). A tool for your tool belt: equip it from your Bag or the equipment screen.",
+"v": 2,
+"eq": {
+"slot": "pick",
+"tier": 1,
+"n": "Wooden pickaxe",
+"ic": "pick",
+"col": "#b07838",
+"v": 2
+}
+},
+"eq_pick2": {
+"n": "Stone pickaxe",
+"d": "A pickaxe with mining power 1.25: mines gold ore and everything below it (7.6 swings a rock of gold ore). A tool for your tool belt: equip it from your Bag or the equipment screen.",
+"v": 6,
+"eq": {
+"slot": "pick",
+"tier": 2,
+"n": "Stone pickaxe",
+"ic": "pick",
+"col": "#a8a8b0",
+"v": 6
+}
+},
+"eq_pick3": {
+"n": "Iron pickaxe",
+"d": "A pickaxe with mining power 1.5: mines adamant ore and everything below it (13.3 swings a rock of adamant ore). A tool for your tool belt: equip it from your Bag or the equipment screen. Upgrades at a Blacksmith's bench: 10 of these make a +1 (Smithing 15), 10 of the +1 a +2 (25) and 10 of the +2 a +3 (35).",
+"v": 20,
+"eq": {
+"slot": "pick",
+"tier": 3,
+"n": "Iron pickaxe",
+"ic": "pick",
+"col": "#d8e0e8",
+"v": 20
+}
+},
+"eq_pick4": {
+"n": "Steel pickaxe",
+"d": "A pickaxe with mining power 1.75: mines adamant ore and everything below it (11.4 swings a rock of adamant ore). A tool for your tool belt: equip it from your Bag or the equipment screen. Upgrades at a Blacksmith's bench: 10 of these make a +1 (Smithing 35), 10 of the +1 a +2 (45) and 10 of the +2 a +3 (55).",
+"v": 60,
+"eq": {
+"slot": "pick",
+"tier": 4,
+"n": "Steel pickaxe",
+"ic": "pick",
+"col": "#88a8d8",
+"v": 60
+}
+},
+"eq_pick6": {
+"n": "Mithril pickaxe",
+"d": "A pickaxe with mining power 2.25: mines adamant ore and everything below it (8.9 swings a rock of adamant ore). A tool for your tool belt: equip it from your Bag or the equipment screen. Upgrades at a Blacksmith's bench: 10 of these make a +1 (Smithing 62), 10 of the +1 a +2 (72) and 10 of the +2 a +3 (82).",
+"v": 320,
+"eq": {
+"slot": "pick",
+"tier": 6,
+"n": "Mithril pickaxe",
+"ic": "pick",
+"col": "#7888e0",
+"v": 320,
+"req": {
+"s": 2,
+"l": 30
+}
+}
+},
+"eq_pick7": {
+"n": "Adamant pickaxe",
+"d": "A pickaxe with mining power 2.5: mines adamant ore and everything below it (8 swings a rock of adamant ore). A tool for your tool belt: equip it from your Bag or the equipment screen. Upgrades at a Blacksmith's bench: 10 of these make a +1 (Smithing 77), 10 of the +1 a +2 (87) and 10 of the +2 a +3 (97).",
+"v": 640,
+"eq": {
+"slot": "pick",
+"tier": 7,
+"n": "Adamant pickaxe",
+"ic": "pick",
+"col": "#48b060",
+"v": 640,
+"req": {
+"s": 2,
+"l": 45
+}
+}
+},
+"eq_sword1": {
+"n": "Wooden sword",
+"d": "Damage 2 per hit \u00b7 +1 vs bare hands. A sword for your main hand. Equip it from your Bag or the equipment screen.",
+"v": 2,
+"eq": {
+"slot": "main",
+"kind": "sword",
+"tier": 1,
+"n": "Wooden sword",
+"ic": "sword",
+"col": "#b07838",
+"v": 2
+}
+},
+"eq_sword2": {
+"n": "Stone sword",
+"d": "Damage 3 per hit \u00b7 +2 vs bare hands. A sword for your main hand. Equip it from your Bag or the equipment screen.",
+"v": 8,
+"eq": {
+"slot": "main",
+"kind": "sword",
+"tier": 2,
+"n": "Stone sword",
+"ic": "sword",
+"col": "#a8a8b0",
+"v": 8
+}
+},
+"eq_sword3": {
+"n": "Iron sword",
+"d": "Damage 4 per hit \u00b7 +3 vs bare hands. A sword for your main hand. Equip it from your Bag or the equipment screen. Upgrades at a Blacksmith's bench: 10 of these make a +1 (Crafting 25), 10 of the +1 a +2 (35) and 10 of the +2 a +3 (45).",
+"v": 25,
+"eq": {
+"slot": "main",
+"kind": "sword",
+"tier": 3,
+"n": "Iron sword",
+"ic": "sword",
+"col": "#d8e0e8",
+"v": 25
+}
+},
+"eq_sword4": {
+"n": "Steel sword",
+"d": "Damage 5 per hit \u00b7 +4 vs bare hands. A sword for your main hand. Equip it from your Bag or the equipment screen. Upgrades at a Blacksmith's bench: 10 of these make a +1 (Smithing 35), 10 of the +1 a +2 (45) and 10 of the +2 a +3 (55).",
+"v": 70,
+"eq": {
+"slot": "main",
+"kind": "sword",
+"tier": 4,
+"n": "Steel sword",
+"ic": "sword",
+"col": "#88a8d8",
+"v": 70
+}
+},
+"eq_sword6": {
+"n": "Mithril sword",
+"d": "Damage 7 per hit \u00b7 +6 vs bare hands \u00b7 Needs Attack 30. A light, razor-sharp blade. Upgrades at a Blacksmith's bench: 10 of these make a +1 (Smithing 60), 10 of the +1 a +2 (70) and 10 of the +2 a +3 (80).",
+"v": 320,
+"eq": {
+"slot": "main",
+"kind": "sword",
+"tier": 6,
+"n": "Mithril sword",
+"ic": "sword",
+"col": "#7888e0",
+"v": 320,
+"atk": 30
+}
+},
+"eq_sword7": {
+"n": "Adamant sword",
+"d": "Damage 8 per hit \u00b7 +7 vs bare hands \u00b7 Needs Attack 40. A heavy blade that cuts through anything. Upgrades at a Blacksmith's bench: 10 of these make a +1 (Smithing 75), 10 of the +1 a +2 (85) and 10 of the +2 a +3 (95).",
+"v": 640,
+"eq": {
+"slot": "main",
+"kind": "sword",
+"tier": 7,
+"n": "Adamant sword",
+"ic": "sword",
+"col": "#48b060",
+"v": 640,
+"atk": 40
+}
+},
+"eq_rod": {
+"n": "Fishing rod",
+"d": "A tool for your tool belt. Equip it from your Bag or the equipment screen.",
+"v": 4,
+"eq": {
+"slot": "rod",
+"tier": 1,
+"n": "Fishing rod",
+"ic": "rod",
+"v": 4
+}
+},
+"eq_hoe": {
+"n": "Hoe",
+"d": "An off-hand tool. Face grass and press HIT (or X on a keyboard) to till soil for planting. It takes the off-hand, so put your bow or wand away to farm. Farming swaps it with your watering can by itself.",
+"v": 5,
+"eq": {
+"slot": "off",
+"tier": 1,
+"n": "Hoe",
+"ic": "hoe",
+"v": 5,
+"kind": "hoe"
+}
+},
+"eq_can": {
+"n": "Watering can",
+"d": "An off-hand tool. Face a planted crop and press HIT (or X on a keyboard) to water it. It shares the off-hand with your hoe: farming swaps between them by itself.",
+"v": 6,
+"eq": {
+"slot": "off",
+"tier": 1,
+"n": "Watering can",
+"ic": "can",
+"v": 6,
+"kind": "can"
+}
+},
+"eq_bow1": {
+"n": "Shortbow",
+"d": "Arrow damage 3 \u00b7 Range 125. A bow for your off-hand. R1 (or HIT at a distant enemy) shoots arrows, and your sword stays in your main hand. Equip it from your Bag or the equipment screen.",
+"v": 8,
+"eq": {
+"slot": "off",
+"kind": "bow",
+"tier": 1,
+"n": "Shortbow",
+"ic": "bow",
+"v": 8
+}
+},
+"eq_bow2": {
+"n": "Longbow",
+"d": "Arrow damage 4 \u00b7 Range 175. A bow for your off-hand. R1 (or HIT at a distant enemy) shoots arrows, and your sword stays in your main hand. Equip it from your Bag or the equipment screen. Upgrades at a Blacksmith's bench: 10 of these make a +1 (Smithing 30), 10 of the +1 a +2 (40) and 10 of the +2 a +3 (50).",
+"v": 40,
+"eq": {
+"slot": "off",
+"kind": "bow",
+"tier": 2,
+"n": "Longbow",
+"ic": "bow",
+"v": 40
+}
+},
+"eq_bow3": {
+"n": "Bone bow",
+"d": "Arrow damage 6 \u00b7 Range 205. LEGENDARY. Carved from the Bone Lord's own bones. Shoots further and hits much harder than a shortbow or longbow.",
+"v": 500,
+"eq": {
+"slot": "off",
+"kind": "bow",
+"tier": 3,
+"n": "Bone bow",
+"ic": "bow",
+"v": 500
+}
+},
+"eq_wfire": {
+"n": "Fire wand",
+"d": "Fire spells \u00b7 Damage 3 \u00b7 Costs 1 mana \u00b7 Sets enemies on fire. A wand that casts fire spells using mana. Equip it from your Bag or the equipment screen.",
+"v": 60,
+"eq": {
+"slot": "off",
+"kind": "wand",
+"el": "fire",
+"n": "Fire wand",
+"ic": "wfire",
+"v": 60,
+"lv": 1
+}
+},
+"eq_wice": {
+"n": "Ice wand",
+"d": "Ice spells \u00b7 Damage 3 \u00b7 Costs 1 mana \u00b7 Slows enemies \u00b7 Needs Magic 10. A wand that casts ice spells using mana. Needs Magic 10. Equip it from your Bag or the equipment screen.",
+"v": 100,
+"eq": {
+"slot": "off",
+"kind": "wand",
+"el": "ice",
+"n": "Ice wand",
+"ic": "wice",
+"v": 100,
+"lv": 10
+}
+},
+"eq_wstorm": {
+"n": "Storm wand",
+"d": "Storm spells \u00b7 Damage 4 \u00b7 Costs 2 mana \u00b7 Strikes hard \u00b7 Needs Magic 20. A wand that casts storm spells using mana. Needs Magic 20. Equip it from your Bag or the equipment screen.",
+"v": 160,
+"eq": {
+"slot": "off",
+"kind": "wand",
+"el": "storm",
+"n": "Storm wand",
+"ic": "wstorm",
+"v": 160,
+"lv": 20
+}
+},
+"eq_helm1": {
+"n": "Leather helmet",
+"d": "Block +5% \u00b7 Your block chance now: 0%. Armor. Raises your block chance. Equip it from your Bag or the equipment screen.",
+"v": 6,
+"eq": {
+"slot": "helm",
+"arm": 1,
+"n": "Leather helmet",
+"ic": "helm",
+"col": "#9a6438",
+"v": 6
+}
+},
+"eq_helm2": {
+"n": "Iron helmet",
+"d": "Block +10% \u00b7 Your block chance now: 0% \u00b7 Needs Defence 10. Armor. Raises your block chance. Equip it from your Bag or the equipment screen. Upgrades at a Blacksmith's bench: 10 of these make a +1 (Smithing 15), 10 of the +1 a +2 (25) and 10 of the +2 a +3 (35).",
+"v": 30,
+"eq": {
+"slot": "helm",
+"arm": 2,
+"n": "Iron helmet",
+"ic": "helm",
+"col": "#b8c0c8",
+"v": 30
+}
+},
+"eq_helm3": {
+"n": "Steel helmet",
+"d": "Block +15% \u00b7 Your block chance now: 0% \u00b7 Needs Defence 20. Armor. Raises your block chance. Equip it from your Bag or the equipment screen. Upgrades at a Blacksmith's bench: 10 of these make a +1 (Smithing 32), 10 of the +1 a +2 (42) and 10 of the +2 a +3 (52).",
+"v": 100,
+"eq": {
+"slot": "helm",
+"arm": 3,
+"n": "Steel helmet",
+"ic": "helm",
+"col": "#6c84b0",
+"v": 100
+}
+},
+"eq_helm4": {
+"n": "Mithril helmet",
+"d": "Block +20% \u00b7 Your block chance now: 0% \u00b7 Needs Defence 30. Mithril armor. Upgrades at a Blacksmith's bench: 10 of these make a +1 (Smithing 60), 10 of the +1 a +2 (70) and 10 of the +2 a +3 (80).",
+"v": 180,
+"eq": {
+"slot": "helm",
+"arm": 4,
+"n": "Mithril helmet",
+"ic": "helm",
+"col": "#5868c8",
+"v": 180
+}
+},
+"eq_helm5": {
+"n": "Adamant helmet",
+"d": "Block +25% \u00b7 Your block chance now: 0% \u00b7 Needs Defence 40. Adamant armor. Upgrades at a Blacksmith's bench: 10 of these make a +1 (Smithing 75), 10 of the +1 a +2 (85) and 10 of the +2 a +3 (95).",
+"v": 360,
+"eq": {
+"slot": "helm",
+"arm": 5,
+"n": "Adamant helmet",
+"ic": "helm",
+"col": "#3a8a50",
+"v": 360
+}
+},
+"eq_body1": {
+"n": "Leather chestplate",
+"d": "Block +5% \u00b7 Your block chance now: 0%. Armor. Raises your block chance. Equip it from your Bag or the equipment screen.",
+"v": 6,
+"eq": {
+"slot": "body",
+"arm": 1,
+"n": "Leather chestplate",
+"ic": "body",
+"col": "#9a6438",
+"v": 6
+}
+},
+"eq_body2": {
+"n": "Iron chestplate",
+"d": "Block +10% \u00b7 Your block chance now: 0% \u00b7 Needs Defence 10. Armor. Raises your block chance. Equip it from your Bag or the equipment screen. Upgrades at a Blacksmith's bench: 10 of these make a +1 (Smithing 22), 10 of the +1 a +2 (32) and 10 of the +2 a +3 (42).",
+"v": 30,
+"eq": {
+"slot": "body",
+"arm": 2,
+"n": "Iron chestplate",
+"ic": "body",
+"col": "#b8c0c8",
+"v": 30
+}
+},
+"eq_body3": {
+"n": "Steel chestplate",
+"d": "Block +15% \u00b7 Your block chance now: 0% \u00b7 Needs Defence 20. Armor. Raises your block chance. Equip it from your Bag or the equipment screen. Upgrades at a Blacksmith's bench: 10 of these make a +1 (Smithing 40), 10 of the +1 a +2 (50) and 10 of the +2 a +3 (60).",
+"v": 100,
+"eq": {
+"slot": "body",
+"arm": 3,
+"n": "Steel chestplate",
+"ic": "body",
+"col": "#6c84b0",
+"v": 100
+}
+},
+"eq_body4": {
+"n": "Mithril chestplate",
+"d": "Block +20% \u00b7 Your block chance now: 0% \u00b7 Needs Defence 30. Mithril armor. Upgrades at a Blacksmith's bench: 10 of these make a +1 (Smithing 66), 10 of the +1 a +2 (76) and 10 of the +2 a +3 (86).",
+"v": 360,
+"eq": {
+"slot": "body",
+"arm": 4,
+"n": "Mithril chestplate",
+"ic": "body",
+"col": "#5868c8",
+"v": 360
+}
+},
+"eq_body5": {
+"n": "Adamant chestplate",
+"d": "Block +25% \u00b7 Your block chance now: 0% \u00b7 Needs Defence 40. Adamant armor. Upgrades at a Blacksmith's bench: 10 of these make a +1 (Smithing 82), 10 of the +1 a +2 (92) and 10 of the +2 a +3 (99).",
+"v": 720,
+"eq": {
+"slot": "body",
+"arm": 5,
+"n": "Adamant chestplate",
+"ic": "body",
+"col": "#3a8a50",
+"v": 720
+}
+},
+"eq_legs1": {
+"n": "Leather legs",
+"d": "Block +5% \u00b7 Your block chance now: 0%. Armor. Raises your block chance. Equip it from your Bag or the equipment screen.",
+"v": 6,
+"eq": {
+"slot": "legs",
+"arm": 1,
+"n": "Leather legs",
+"ic": "legs",
+"col": "#9a6438",
+"v": 6
+}
+},
+"eq_legs2": {
+"n": "Iron legs",
+"d": "Block +10% \u00b7 Your block chance now: 0% \u00b7 Needs Defence 10. Armor. Raises your block chance. Equip it from your Bag or the equipment screen. Upgrades at a Blacksmith's bench: 10 of these make a +1 (Smithing 19), 10 of the +1 a +2 (29) and 10 of the +2 a +3 (39).",
+"v": 30,
+"eq": {
+"slot": "legs",
+"arm": 2,
+"n": "Iron legs",
+"ic": "legs",
+"col": "#b8c0c8",
+"v": 30
+}
+},
+"eq_legs3": {
+"n": "Steel legs",
+"d": "Block +15% \u00b7 Your block chance now: 0% \u00b7 Needs Defence 20. Armor. Raises your block chance. Equip it from your Bag or the equipment screen. Upgrades at a Blacksmith's bench: 10 of these make a +1 (Smithing 35), 10 of the +1 a +2 (45) and 10 of the +2 a +3 (55).",
+"v": 100,
+"eq": {
+"slot": "legs",
+"arm": 3,
+"n": "Steel legs",
+"ic": "legs",
+"col": "#6c84b0",
+"v": 100
+}
+},
+"eq_legs4": {
+"n": "Mithril legs",
+"d": "Block +20% \u00b7 Your block chance now: 0% \u00b7 Needs Defence 30. Mithril armor. Upgrades at a Blacksmith's bench: 10 of these make a +1 (Smithing 63), 10 of the +1 a +2 (73) and 10 of the +2 a +3 (83).",
+"v": 270,
+"eq": {
+"slot": "legs",
+"arm": 4,
+"n": "Mithril legs",
+"ic": "legs",
+"col": "#5868c8",
+"v": 270
+}
+},
+"eq_legs5": {
+"n": "Adamant legs",
+"d": "Block +25% \u00b7 Your block chance now: 0% \u00b7 Needs Defence 40. Adamant armor. Upgrades at a Blacksmith's bench: 10 of these make a +1 (Smithing 78), 10 of the +1 a +2 (88) and 10 of the +2 a +3 (98).",
+"v": 540,
+"eq": {
+"slot": "legs",
+"arm": 5,
+"n": "Adamant legs",
+"ic": "legs",
+"col": "#3a8a50",
+"v": 540
+}
+},
+"eq_rhelm": {
+"n": "Ranger hood",
+"d": "Ranger set: +range per piece \u00b7 2 pieces: +1 arrow damage \u00b7 3 pieces: +2 arrow damage. Ranger gear: each piece makes your arrows fly further, and two pieces hit harder. Equip it from your Bag or the equipment screen. Upgrades at a Blacksmith's bench: 10 of these make a +1 (Crafting 20), 10 of the +1 a +2 (30) and 10 of the +2 a +3 (40).",
+"v": 20,
+"eq": {
+"slot": "helm",
+"cls": "r",
+"n": "Ranger hood",
+"ic": "helm",
+"col": "#4a8a3a",
+"v": 20
+}
+},
+"eq_rbody": {
+"n": "Ranger vest",
+"d": "Ranger set: +range per piece \u00b7 2 pieces: +1 arrow damage \u00b7 3 pieces: +2 arrow damage. Ranger gear: each piece makes your arrows fly further, and two pieces hit harder. Equip it from your Bag or the equipment screen. Upgrades at a Blacksmith's bench: 10 of these make a +1 (Crafting 25), 10 of the +1 a +2 (35) and 10 of the +2 a +3 (45).",
+"v": 35,
+"eq": {
+"slot": "body",
+"cls": "r",
+"n": "Ranger vest",
+"ic": "body",
+"col": "#4a8a3a",
+"v": 35
+}
+},
+"eq_rlegs": {
+"n": "Ranger chaps",
+"d": "Ranger set: +range per piece \u00b7 2 pieces: +1 arrow damage \u00b7 3 pieces: +2 arrow damage. Ranger gear: each piece makes your arrows fly further, and two pieces hit harder. Equip it from your Bag or the equipment screen. Upgrades at a Blacksmith's bench: 10 of these make a +1 (Crafting 22), 10 of the +1 a +2 (32) and 10 of the +2 a +3 (42).",
+"v": 28,
+"eq": {
+"slot": "legs",
+"cls": "r",
+"n": "Ranger chaps",
+"ic": "legs",
+"col": "#4a8a3a",
+"v": 28
+}
+},
+"eq_mhelm": {
+"n": "Wizard hat",
+"d": "Mage set: faster mana per piece \u00b7 2 pieces: +1 spell damage \u00b7 3 pieces: +2 spell damage \u00b7 Needs Magic 5. Mage gear: each piece speeds up mana recovery, and two pieces make spells stronger. Needs Magic 5. Equip it from your Bag or the equipment screen.",
+"v": 30,
+"eq": {
+"slot": "helm",
+"cls": "m",
+"n": "Wizard hat",
+"ic": "helm",
+"col": "#6848b8",
+"v": 30,
+"lv": 5
+}
+},
+"eq_mbody": {
+"n": "Wizard robe",
+"d": "Mage set: faster mana per piece \u00b7 2 pieces: +1 spell damage \u00b7 3 pieces: +2 spell damage \u00b7 Needs Magic 10. Mage gear: each piece speeds up mana recovery, and two pieces make spells stronger. Needs Magic 10. Equip it from your Bag or the equipment screen.",
+"v": 60,
+"eq": {
+"slot": "body",
+"cls": "m",
+"n": "Wizard robe",
+"ic": "body",
+"col": "#6848b8",
+"v": 60,
+"lv": 10
+}
+},
+"eq_mlegs": {
+"n": "Wizard leggings",
+"d": "Mage set: faster mana per piece \u00b7 2 pieces: +1 spell damage \u00b7 3 pieces: +2 spell damage \u00b7 Needs Magic 8. Mage gear: each piece speeds up mana recovery, and two pieces make spells stronger. Needs Magic 8. Equip it from your Bag or the equipment screen.",
+"v": 45,
+"eq": {
+"slot": "legs",
+"cls": "m",
+"n": "Wizard leggings",
+"ic": "legs",
+"col": "#6848b8",
+"v": 45,
+"lv": 8
+}
+},
+"bait": {
+"n": "Bait",
+"d": "Fish bite much faster while you have bait. One is used each time you cast or catch.",
+"v": 1,
+"eq": null
+}
+}
