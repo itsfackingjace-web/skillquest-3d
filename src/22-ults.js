@@ -93,7 +93,7 @@ function ultLabel(){const c=ultChosen();if(!c)return null;const cd=c.k==='slam'?
 /* the ULT chip (tap it to cast) and touch button, and the coat timer */
 {const b=document.createElement('button');b.id='ultBtn';b.className='oct';b.setAttribute('aria-label','Ultimate');b.textContent='ULT';b.style.display='none';const tb=$('#touchBtns');if(tb)tb.appendChild(b);
   b.addEventListener('touchstart',e=>{e.preventDefault();castUlt()},{passive:false});b.addEventListener('click',()=>castUlt());}
-const ultChip=document.createElement('button');ultChip.className='g3 chip';ultChip.style.cursor='pointer';ultChip.style.display='none';ultChip.title='Your ultimate (X)';ultChip.addEventListener('click',()=>castUlt());
+const ultChip=document.createElement('button');ultChip.className='g3 chip ultchip';ultChip.style.cursor='pointer';ultChip.style.display='none';ultChip.title='Your ultimate (X)';ultChip.addEventListener('click',()=>castUlt());
 {const host=$('#chiprow')||$('#chips');if(host&&host.parentNode)host.parentNode.insertBefore(ultChip,host.nextSibling)}
 let ULTLAB='';function ultHud(){const l=ultLabel(),coat=DAGU.coat?' · '+({pot_poison:'POISON',pot_napalm:'NAPALM',pot_zap:'ZAP'}[DAGU.coat])+' '+Math.max(0,Math.ceil((DAGU.until-performance.now())/1000))+'s':'';
   const t=l?l+coat:'';if(t===ULTLAB)return;ULTLAB=t;ultChip.style.display=t?'':'none';ultChip.textContent=t;const ub=$('#ultBtn');if(ub){ub.style.display=t&&document.body.classList.contains('touch')?'':'none';ub.innerHTML=l?l.replace(/^ULT /,'ULT<small>')+(l.includes(' ')?'</small>':''):'ULT'}}

@@ -74,7 +74,7 @@ function updateHUD(){
     else if(!S.q.acc){el.innerHTML='<b>! New quest</b><span>See Elder Rowan in Hollow Village.</span>'}
     else{const[a,b]=questProgress();el.classList.toggle('done',a>=b);el.innerHTML='<b>'+esc(q.n)+'  '+a+'/'+b+(a>=b?'  ✓':'')+'</b><span>'+(a>=b?'Done! Return to Elder Rowan.':esc(q.short||q.d.split('. ')[0].replace(/\.$/,'')))+'</span>'}}
   /* chips: arrows for the bow, bait, RUN */
-  const ch=[],off=S.eq.off&&IT[S.eq.off]&&IT[S.eq.off].eq;if(off&&off.kind==='bow'){const a=ARROWS.find(([k])=>cnt(k));const k=a?a[0]:'arrow';ch.push([k,cnt(k)])}if(cnt('bait'))ch.push(['bait',cnt('bait')]);if(sprintT||keys.ShiftLeft||keys.ShiftRight)ch.push(['run','RUN']);
+  const ch=[],off=S.eq.off&&IT[S.eq.off]&&IT[S.eq.off].eq;if(off&&off.kind==='bow'){const a=ARROWS.find(([k])=>cnt(k));const k=a?a[0]:'arrow';ch.push([k,'ARROWS '+cnt(k).toLocaleString()])}if(cnt('bait'))ch.push(['bait','BAIT '+cnt('bait').toLocaleString()]);if(sprintT||keys.ShiftLeft||keys.ShiftRight)ch.push(['run','RUN']);
   const ck=JSON.stringify(ch);if(ck!==chipKey){chipKey=ck;$('#chips').innerHTML=ch.map(([k,t])=>k==='run'?'<span class="g3 chip run">RUN</span>':'<span class="g3 chip"><img src="'+icon(k)+'" alt="">'+t+'</span>').join('')}
   /* day box: sun or moon, DAY N, the daylight bar with a tick for now */
   const ph=S.time%DAYLEN;$('#clock').textContent='DAY '+S.day;$('#sun').classList.toggle('moon',isNight());$('#dayL').style.width=(DAYLIGHT/DAYLEN*100)+'%';$('#dayT').style.left=(ph/DAYLEN*100)+'%';
@@ -143,7 +143,7 @@ function recipeRows(list){return list.map((r,i)=>{const okL=lv(r.sk)>=r.lv,ok=ok
 function renderPanel(){const P=$('#pbody'),k=pnOpen;let h='',title='';const tabbed=TABS.some(t=>t[0]===k);
   $('#ptabs').innerHTML=tabbed?TABS.map(([t,n])=>'<button class="tab'+(t===k?' on':'')+'" data-tab="'+t+'">'+n+'</button>').join(''):'';
   if(k==='routes'){title='Harbor · Set sail';h=routesHTML()}
-  if(k==='style'){title='Style';h='<p class="dim">In SkillQuest you change your hair and clothes at a Wardrobe in your house. Until 3D has houses, you can change them here. Capes and dyes from Marlo\'s Emporium are chosen here too.</p>'+lookEditorHTML()+cosHTML()}
+  if(k==='style'){title='Style';h='<p class="dim">Change your look here any time, or at the Wardrobe in your house. Capes and dyes from Marlo\'s Emporium are chosen here too.</p>'+lookEditorHTML()+cosHTML()}
   if(k==='bag'){title='Bag';const ks=Object.keys(S.inv).filter(q=>!isCardKey(q)&&q!=='dc_binder').sort((a,b)=>(IT[a]&&IT[a].eq?1:0)-(IT[b]&&IT[b].eq?1:0)||nm(a).localeCompare(nm(b)));
     h='<div class="gold">Gold: <b>'+S.gold.toLocaleString()+'</b>'+(cnt('dc_binder')||cardCount()?' <button class="sb" data-dc="binder">CARDS ('+cardCount()+')</button>':'')+'</div>'+(ks.length?'<div class="grid">'+ks.map(q=>'<button class="slot" data-a="it_'+q+'" title="'+esc(nm(q))+'"><img src="'+icon(q)+'"><i>'+cnt(q)+'</i></button>').join('')+'</div>':'<p class="dim">Your bag is empty. Chop a tree to start!</p>')+
       (pnArg&&cnt(pnArg)?itemInfo(pnArg):'')}
@@ -161,9 +161,9 @@ function renderPanel(){const P=$('#pbody'),k=pnOpen;let h='',title='';const tabb
     '<label class="row"><span class="grow">Shadows</span><input type="checkbox" id="oSh" '+(shadows?'checked':'')+'></label>'+
     '<div class="row"><span class="grow">View distance <b id="oRdL">'+R+'</b></span><input type="range" id="oRd" min="4" max="12" value="'+R+'"></div>'+
     '<div class="row"><span class="grow">Camera</span><button class="sb" data-a="cam">'+MODES[mode].name+'</button></div>'+
-    '<p class="keys"><b>Keyboard</b> WASD move · Shift run · Space HIT (hold to keep going) · E eat · F campfire · R jump · B bag · K skills · C craft · Q quests · M map · V camera · drag the mouse to look, scroll to zoom.<br><b>Touch</b> left side walks, right side looks, pinch zooms. HIT does whatever is in front of you.</p>'+
-    '<p class="dim">Progress saves on this device.</p><button class="sb danger" data-a="reset">Start a new character…</button>'}
-  else if(k==='shop'){const sh=SHOPS[pnArg.k];title=sh.n;h='<div class="gold">'+esc(pnArg.who)+': "'+esc(pnArg.line)+'" · Gold: <b>'+S.gold.toLocaleString()+'</b></div><h4>Buy</h4>'+sh.sell.map(([q,p],i)=>{
+    (isTouch()?'':'<p class="keys"><b>Keyboard</b> WASD move · Shift run · Space HIT (hold to keep going) · E eat · F campfire · R jump · B bag · K skills · C craft · Q quests · M map · V camera · drag the mouse to look, scroll to zoom.<br><b>Touch</b> left side walks, right side looks, pinch zooms. HIT does whatever is in front of you.</p>')+
+    '<p class="dim">'+(typeof CL!=='undefined'&&CL.user?'Progress saves to your Google account.':'Progress saves on this device.')+'</p><button class="sb danger" data-a="reset">Start a new character…</button>'}
+  else if(k==='shop'){const sh=SHOPS[pnArg.k];title=sh.n;h='<div class="gold">'+esc(pnArg.who)+': "'+esc(pnArg.line||(LINES[pnArg.who]||[])[0]||'Welcome! Have a look.')+'" · Gold: <b>'+S.gold.toLocaleString()+'</b></div><h4>Buy</h4>'+sh.sell.map(([q,p],i)=>{
       return'<div class="row"><img class="ic" src="'+icon(q)+'"><div class="grow"><b>'+esc(nm(q))+'</b><small>'+esc((IT[q]&&IT[q].d||'').slice(0,90))+'</small></div>'+(cosOwned(q)?'<button class="sb" disabled>Owned</button>':'<button class="sb" data-a="by'+i+'" '+(S.gold>=p?'':'disabled')+'>'+p+'g</button>')+'</div>'}).join('');
     if(sh.buy){const sel=Object.keys(S.inv).filter(q=>IT[q]&&!IT[q].used&&!Object.values(S.eq).includes(q));h+='<h4>Sell</h4>'+(sel.length?sel.map(q=>{const p=sellPrice(pnArg.k,q);return'<div class="row"><img class="ic" src="'+icon(q)+'"><div class="grow"><b>'+esc(nm(q))+' ×'+cnt(q)+'</b><small>'+p+'g each</small></div><button class="sb" data-a="s1_'+q+'">Sell 1</button><button class="sb" data-a="sa_'+q+'">All '+p*cnt(q)+'g</button></div>'}).join(''):'<p class="dim">Nothing to sell.</p>')}}
   else if(k==='station'){const st=pnArg;
@@ -208,7 +208,7 @@ function drawBigMap(){const c=$('#bigmap');if(!c)return;const g=c.getContext('2d
   for(const gv of S.graves||[]){const gm=mapAt(Math.floor(gv.x/TV));if(gm===m){graveMark(g,(gv.x/TV-m.otx)*s,gv.z/TV*s,1.8);lab('Your grave',gv.x/TV-m.otx,gv.z/TV+(14/s),'#ffe8e8')}}
   g.save();g.translate((tx-m.otx)*s,ty*s);g.rotate(-facing+Math.PI);g.fillStyle='#fff';g.strokeStyle='#000';g.beginPath();g.moveTo(0,-8);g.lineTo(6,6);g.lineTo(-6,6);g.closePath();g.fill();g.stroke();g.restore()}
 function sellPrice(shop,q){const b=(SHOPS[shop].bonus||{})[q]||1;return Math.max(1,Math.floor((IT[q]?IT[q].v:1)*b*perkSell(q)))}
-function openShop(k,n){sfx('talk');const lines={tackle:SQLINES.tackle,inn:SQLINES.inn,forge:SQLINES.forge}[k]||['Welcome! Have a look.'];openPanel('shop',{k,who:n.label,line:lines[Math.floor(Math.random()*lines.length)]})}
+function openShop(k,n){sfx('talk');const lines={tackle:SQLINES.tackle,inn:SQLINES.inn,forge:SQLINES.forge}[k]||LINES[n.label]||['Welcome! Have a look.'];openPanel('shop',{k,who:n.label,line:lines[Math.floor(Math.random()*lines.length)]})}
 const SQLINES={tackle:['Bait makes all the difference. Ask any fisher.','Fresh off the boat? I\'ll buy it.','Fish, fish, fish. Never gets old.'],inn:['Welcome, traveler! Stew\'s hot and the beds are soft.','Sit, sit! You look half starved.','The Gull\'s Rest never turns anyone away.'],forge:['Steel. Stronger than iron, harder to work. Worth it.','Bring me steel bars and I\'ll make you tools that last a lifetime.','Hollow\'s smith is good. I\'m better.']};
 function openStation(kind){swing(.3,null);openPanel('station',kind)}
 function dialog(who,lines){sfx('talk');openPanel('talk',{who,lines})}

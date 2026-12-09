@@ -52,4 +52,4 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   else if(a==='upd'){if(UPD.st==='new'){try{save()}catch(x){}location.reload();return}updCheck();return}
   else if(a==='credits'){openPanel('credits');return}
   else if(a==='back'){openPanel('opts');return}
-  if(pnOpen==='opts'){const x=$('#optx');if(x)x.innerHTML=optHTML()}},true);
+  if(pnOpen==='opts')renderPanel()},true);

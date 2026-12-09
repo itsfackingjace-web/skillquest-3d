@@ -1747,7 +1747,7 @@ function updateHUD(){
     else if(!S.q.acc){el.innerHTML='<b>! New quest</b><span>See Elder Rowan in Hollow Village.</span>'}
     else{const[a,b]=questProgress();el.classList.toggle('done',a>=b);el.innerHTML='<b>'+esc(q.n)+'  '+a+'/'+b+(a>=b?'  ✓':'')+'</b><span>'+(a>=b?'Done! Return to Elder Rowan.':esc(q.short||q.d.split('. ')[0].replace(/\.$/,'')))+'</span>'}}
   /* chips: arrows for the bow, bait, RUN */
-  const ch=[],off=S.eq.off&&IT[S.eq.off]&&IT[S.eq.off].eq;if(off&&off.kind==='bow'){const a=ARROWS.find(([k])=>cnt(k));const k=a?a[0]:'arrow';ch.push([k,cnt(k)])}if(cnt('bait'))ch.push(['bait',cnt('bait')]);if(sprintT||keys.ShiftLeft||keys.ShiftRight)ch.push(['run','RUN']);
+  const ch=[],off=S.eq.off&&IT[S.eq.off]&&IT[S.eq.off].eq;if(off&&off.kind==='bow'){const a=ARROWS.find(([k])=>cnt(k));const k=a?a[0]:'arrow';ch.push([k,'ARROWS '+cnt(k).toLocaleString()])}if(cnt('bait'))ch.push(['bait','BAIT '+cnt('bait').toLocaleString()]);if(sprintT||keys.ShiftLeft||keys.ShiftRight)ch.push(['run','RUN']);
   const ck=JSON.stringify(ch);if(ck!==chipKey){chipKey=ck;$('#chips').innerHTML=ch.map(([k,t])=>k==='run'?'<span class="g3 chip run">RUN</span>':'<span class="g3 chip"><img src="'+icon(k)+'" alt="">'+t+'</span>').join('')}
   /* day box: sun or moon, DAY N, the daylight bar with a tick for now */
   const ph=S.time%DAYLEN;$('#clock').textContent='DAY '+S.day;$('#sun').classList.toggle('moon',isNight());$('#dayL').style.width=(DAYLIGHT/DAYLEN*100)+'%';$('#dayT').style.left=(ph/DAYLEN*100)+'%';
@@ -1816,7 +1816,7 @@ function recipeRows(list){return list.map((r,i)=>{const okL=lv(r.sk)>=r.lv,ok=ok
 function renderPanel(){const P=$('#pbody'),k=pnOpen;let h='',title='';const tabbed=TABS.some(t=>t[0]===k);
   $('#ptabs').innerHTML=tabbed?TABS.map(([t,n])=>'<button class="tab'+(t===k?' on':'')+'" data-tab="'+t+'">'+n+'</button>').join(''):'';
   if(k==='routes'){title='Harbor · Set sail';h=routesHTML()}
-  if(k==='style'){title='Style';h='<p class="dim">In SkillQuest you change your hair and clothes at a Wardrobe in your house. Until 3D has houses, you can change them here. Capes and dyes from Marlo\'s Emporium are chosen here too.</p>'+lookEditorHTML()+cosHTML()}
+  if(k==='style'){title='Style';h='<p class="dim">Change your look here any time, or at the Wardrobe in your house. Capes and dyes from Marlo\'s Emporium are chosen here too.</p>'+lookEditorHTML()+cosHTML()}
   if(k==='bag'){title='Bag';const ks=Object.keys(S.inv).filter(q=>!isCardKey(q)&&q!=='dc_binder').sort((a,b)=>(IT[a]&&IT[a].eq?1:0)-(IT[b]&&IT[b].eq?1:0)||nm(a).localeCompare(nm(b)));
     h='<div class="gold">Gold: <b>'+S.gold.toLocaleString()+'</b>'+(cnt('dc_binder')||cardCount()?' <button class="sb" data-dc="binder">CARDS ('+cardCount()+')</button>':'')+'</div>'+(ks.length?'<div class="grid">'+ks.map(q=>'<button class="slot" data-a="it_'+q+'" title="'+esc(nm(q))+'"><img src="'+icon(q)+'"><i>'+cnt(q)+'</i></button>').join('')+'</div>':'<p class="dim">Your bag is empty. Chop a tree to start!</p>')+
       (pnArg&&cnt(pnArg)?itemInfo(pnArg):'')}
@@ -1834,9 +1834,9 @@ function renderPanel(){const P=$('#pbody'),k=pnOpen;let h='',title='';const tabb
     '<label class="row"><span class="grow">Shadows</span><input type="checkbox" id="oSh" '+(shadows?'checked':'')+'></label>'+
     '<div class="row"><span class="grow">View distance <b id="oRdL">'+R+'</b></span><input type="range" id="oRd" min="4" max="12" value="'+R+'"></div>'+
     '<div class="row"><span class="grow">Camera</span><button class="sb" data-a="cam">'+MODES[mode].name+'</button></div>'+
-    '<p class="keys"><b>Keyboard</b> WASD move · Shift run · Space HIT (hold to keep going) · E eat · F campfire · R jump · B bag · K skills · C craft · Q quests · M map · V camera · drag the mouse to look, scroll to zoom.<br><b>Touch</b> left side walks, right side looks, pinch zooms. HIT does whatever is in front of you.</p>'+
-    '<p class="dim">Progress saves on this device.</p><button class="sb danger" data-a="reset">Start a new character…</button>'}
-  else if(k==='shop'){const sh=SHOPS[pnArg.k];title=sh.n;h='<div class="gold">'+esc(pnArg.who)+': "'+esc(pnArg.line)+'" · Gold: <b>'+S.gold.toLocaleString()+'</b></div><h4>Buy</h4>'+sh.sell.map(([q,p],i)=>{
+    (isTouch()?'':'<p class="keys"><b>Keyboard</b> WASD move · Shift run · Space HIT (hold to keep going) · E eat · F campfire · R jump · B bag · K skills · C craft · Q quests · M map · V camera · drag the mouse to look, scroll to zoom.<br><b>Touch</b> left side walks, right side looks, pinch zooms. HIT does whatever is in front of you.</p>')+
+    '<p class="dim">'+(typeof CL!=='undefined'&&CL.user?'Progress saves to your Google account.':'Progress saves on this device.')+'</p><button class="sb danger" data-a="reset">Start a new character…</button>'}
+  else if(k==='shop'){const sh=SHOPS[pnArg.k];title=sh.n;h='<div class="gold">'+esc(pnArg.who)+': "'+esc(pnArg.line||(LINES[pnArg.who]||[])[0]||'Welcome! Have a look.')+'" · Gold: <b>'+S.gold.toLocaleString()+'</b></div><h4>Buy</h4>'+sh.sell.map(([q,p],i)=>{
       return'<div class="row"><img class="ic" src="'+icon(q)+'"><div class="grow"><b>'+esc(nm(q))+'</b><small>'+esc((IT[q]&&IT[q].d||'').slice(0,90))+'</small></div>'+(cosOwned(q)?'<button class="sb" disabled>Owned</button>':'<button class="sb" data-a="by'+i+'" '+(S.gold>=p?'':'disabled')+'>'+p+'g</button>')+'</div>'}).join('');
     if(sh.buy){const sel=Object.keys(S.inv).filter(q=>IT[q]&&!IT[q].used&&!Object.values(S.eq).includes(q));h+='<h4>Sell</h4>'+(sel.length?sel.map(q=>{const p=sellPrice(pnArg.k,q);return'<div class="row"><img class="ic" src="'+icon(q)+'"><div class="grow"><b>'+esc(nm(q))+' ×'+cnt(q)+'</b><small>'+p+'g each</small></div><button class="sb" data-a="s1_'+q+'">Sell 1</button><button class="sb" data-a="sa_'+q+'">All '+p*cnt(q)+'g</button></div>'}).join(''):'<p class="dim">Nothing to sell.</p>')}}
   else if(k==='station'){const st=pnArg;
@@ -1881,7 +1881,7 @@ function drawBigMap(){const c=$('#bigmap');if(!c)return;const g=c.getContext('2d
   for(const gv of S.graves||[]){const gm=mapAt(Math.floor(gv.x/TV));if(gm===m){graveMark(g,(gv.x/TV-m.otx)*s,gv.z/TV*s,1.8);lab('Your grave',gv.x/TV-m.otx,gv.z/TV+(14/s),'#ffe8e8')}}
   g.save();g.translate((tx-m.otx)*s,ty*s);g.rotate(-facing+Math.PI);g.fillStyle='#fff';g.strokeStyle='#000';g.beginPath();g.moveTo(0,-8);g.lineTo(6,6);g.lineTo(-6,6);g.closePath();g.fill();g.stroke();g.restore()}
 function sellPrice(shop,q){const b=(SHOPS[shop].bonus||{})[q]||1;return Math.max(1,Math.floor((IT[q]?IT[q].v:1)*b*perkSell(q)))}
-function openShop(k,n){sfx('talk');const lines={tackle:SQLINES.tackle,inn:SQLINES.inn,forge:SQLINES.forge}[k]||['Welcome! Have a look.'];openPanel('shop',{k,who:n.label,line:lines[Math.floor(Math.random()*lines.length)]})}
+function openShop(k,n){sfx('talk');const lines={tackle:SQLINES.tackle,inn:SQLINES.inn,forge:SQLINES.forge}[k]||LINES[n.label]||['Welcome! Have a look.'];openPanel('shop',{k,who:n.label,line:lines[Math.floor(Math.random()*lines.length)]})}
 const SQLINES={tackle:['Bait makes all the difference. Ask any fisher.','Fresh off the boat? I\'ll buy it.','Fish, fish, fish. Never gets old.'],inn:['Welcome, traveler! Stew\'s hot and the beds are soft.','Sit, sit! You look half starved.','The Gull\'s Rest never turns anyone away.'],forge:['Steel. Stronger than iron, harder to work. Worth it.','Bring me steel bars and I\'ll make you tools that last a lifetime.','Hollow\'s smith is good. I\'m better.']};
 function openStation(kind){swing(.3,null);openPanel('station',kind)}
 function dialog(who,lines){sfx('talk');openPanel('talk',{who,lines})}
@@ -3382,7 +3382,7 @@ function ultLabel(){const c=ultChosen();if(!c)return null;const cd=c.k==='slam'?
 /* the ULT chip (tap it to cast) and touch button, and the coat timer */
 {const b=document.createElement('button');b.id='ultBtn';b.className='oct';b.setAttribute('aria-label','Ultimate');b.textContent='ULT';b.style.display='none';const tb=$('#touchBtns');if(tb)tb.appendChild(b);
   b.addEventListener('touchstart',e=>{e.preventDefault();castUlt()},{passive:false});b.addEventListener('click',()=>castUlt());}
-const ultChip=document.createElement('button');ultChip.className='g3 chip';ultChip.style.cursor='pointer';ultChip.style.display='none';ultChip.title='Your ultimate (X)';ultChip.addEventListener('click',()=>castUlt());
+const ultChip=document.createElement('button');ultChip.className='g3 chip ultchip';ultChip.style.cursor='pointer';ultChip.style.display='none';ultChip.title='Your ultimate (X)';ultChip.addEventListener('click',()=>castUlt());
 {const host=$('#chiprow')||$('#chips');if(host&&host.parentNode)host.parentNode.insertBefore(ultChip,host.nextSibling)}
 let ULTLAB='';function ultHud(){const l=ultLabel(),coat=DAGU.coat?' · '+({pot_poison:'POISON',pot_napalm:'NAPALM',pot_zap:'ZAP'}[DAGU.coat])+' '+Math.max(0,Math.ceil((DAGU.until-performance.now())/1000))+'s':'';
   const t=l?l+coat:'';if(t===ULTLAB)return;ULTLAB=t;ultChip.style.display=t?'':'none';ultChip.textContent=t;const ub=$('#ultBtn');if(ub){ub.style.display=t&&document.body.classList.contains('touch')?'':'none';ub.innerHTML=l?l.replace(/^ULT /,'ULT<small>')+(l.includes(' ')?'</small>':''):'ULT'}}
@@ -7498,9 +7498,9 @@ if(window.SQ3D_TEST)window.__sqstk={stkLeft,stkMax,stkCur,stkBuy,SHOPS};
 const potBuy=k=>{const it=POTAF.find(q=>q[0]===k),v=(IT[k]&&IT[k].v)|0;return Math.max(1,Math.min(Math.floor(v*1.5),it?it[1]-1:1e9))};
 SHOPS.vessa.sell=SHOPS.vessa.sell.filter(r=>IT[r[0]]);
 {const _rp=renderPanel;renderPanel=function(){const r=_rp.apply(this,arguments);try{if(pnOpen==='shop'&&pnArg&&pnArg.k==='vessa'){let h='<h4 style="margin-top:12px">Sell your potions</h4><p class="dim">Vessa pays 1.5 times the usual price for potions.</p>';let any=0;
-   for(const[k]of POTAF){const c=cnt(k);if(!c)continue;any=1;h+='<div class="row"><img class="ic" src="'+icon(k)+'"><div class="grow"><b>'+esc(nm(k))+' ×'+c+'</b><small>'+potBuy(k)+' gold each</small></div><button class="sb" data-vessa="'+k+'">Sell all · +'+(c*potBuy(k)).toLocaleString()+'g</button></div>'}
+   for(const[k]of POTAF){const c=cnt(k);if(!c)continue;any=1;h+='<div class="row"><img class="ic" src="'+icon(k)+'"><div class="grow"><b>'+esc(nm(k))+' ×'+c+'</b><small>'+potBuy(k)+' gold each</small></div><button class="sb" data-vessa1="'+k+'">Sell 1</button><button class="sb" data-vessa="'+k+'">All · +'+(c*potBuy(k)).toLocaleString()+'g</button></div>'}
    if(!any)h+='<p class="dim">No potions to sell. Brew some at a cauldron (Brewing).</p>';$('#pbody').insertAdjacentHTML('beforeend',h)}}catch(e){}return r}}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vessa]');if(!b)return;e.stopPropagation();const k=b.dataset.vessa,c=cnt(k);if(!c)return;const v=c*potBuy(k);take(k,c);S.gold+=v;say('Sold for '+v.toLocaleString()+' gold.');sfx('buy');try{save()}catch(e2){}renderPanel()},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vessa],[data-vessa1]');if(!b)return;e.stopPropagation();const k=b.dataset.vessa||b.dataset.vessa1,c=b.dataset.vessa1?Math.min(1,cnt(k)):cnt(k);if(!c)return;const v=c*potBuy(k);take(k,c);S.gold+=v;say('Sold for '+v.toLocaleString()+' gold.');sfx('buy');try{save()}catch(e2){}renderPanel()},true);
 if(window.SQ3D_TEST)window.__sqvessa={potBuy};
 
 /* 67. Eating, Gluttony, feeding fires, XP for bonus items, DEPOSIT BAG (2D sections 188, 228, 252 and 155; the 3D audit, 8 Dec).
@@ -7964,7 +7964,7 @@ async function clAccountHTML(){if(!CL.on)return'<p>This copy of the game saves o
   let h='<p>Signed in as <b>'+esc(CL.user.displayName||'')+'</b> ('+esc(CL.user.email||'')+').</p><p class="dim">'+(CL.lost?'Playing on another device.':CL.lastUp?'Last saved to your account '+Math.max(0,Math.round((Date.now()-CL.lastUp)/1000))+' s ago.':'Saving to your account.')+'</p>';
   try{const q=await CL.FB.db.get(clRef(clP('bak',CL.user.uid)));const v=q.exists()?q.val():{},ks=Object.keys(v).sort().reverse();
     h+='<h4>Backups</h4>'+(ks.length?ks.map(k=>{let s=null;try{s=JSON.parse(v[k].json)}catch(e){}const T=v[k].tag==='daily'?'Daily':v[k].tag==='device'?'This device, before signing in':v[k].tag==='replaced'?'Before being replaced':v[k].tag==='restore'?'Before a restore':v[k].tag;
-      return'<div class="row"><div class="grow"><b>'+esc(s?s.name:'?')+'</b> · '+esc(T)+'<small>'+new Date(+v[k].at).toLocaleString()+(s?' · total XP '+clXp(s).toLocaleString():'')+'</small></div><button class="sb" data-cl="rs_'+esc(k)+'">Restore</button></div>'}).join(''):'<p class="dim">None yet. One is made each day, and before a save is replaced.</p>')}catch(e){h+='<p class="dim">Backups couldn\'t be loaded.</p>'}
+      return'<div class="row"><div class="grow"><b>'+esc(T)+'</b><small>'+esc(s?s.name:'?')+' · '+new Date(+v[k].at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+(s?' · '+clXp(s).toLocaleString()+' XP':'')+'</small></div><button class="sb" data-cl="rs_'+esc(k)+'">Restore</button></div>'}).join(''):'<p class="dim">None yet. One is made each day, and before a save is replaced.</p>')}catch(e){h+='<p class="dim">Backups couldn\'t be loaded.</p>'}
   return h+'<button class="btn" data-cl="out" style="width:100%;margin-top:12px">Sign out</button>'}
 async function clRestore(k){if(!CL.user)return;if(!confirm('Restore this backup? Your current character is backed up first, then replaced.'))return;
   try{const q=await CL.FB.db.get(clRef(clP('bak',CL.user.uid)+'/'+k));if(!q.exists())return;const s=JSON.parse(q.val().json);try{save()}catch(e){}await clBackup('restore',JSON.parse(JSON.stringify(S)));
@@ -8100,7 +8100,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   else if(a==='upd'){if(UPD.st==='new'){try{save()}catch(x){}location.reload();return}updCheck();return}
   else if(a==='credits'){openPanel('credits');return}
   else if(a==='back'){openPanel('opts');return}
-  if(pnOpen==='opts'){const x=$('#optx');if(x)x.innerHTML=optHTML()}},true);
+  if(pnOpen==='opts')renderPanel()},true);
 
 /* 76. The title screen (2D section 061's, Emerald-style; Jace, 9 Dec: "there's no title screen"). The same green sky with three layers
    of pixel clouds and twinkles, SKILLQUEST with "3D" under it, PRESS START, then the menu: CONTINUE (your name, total level, gold) or
@@ -8141,7 +8141,7 @@ const tsTotal=()=>{let t=0;for(let i=0;i<16;i++)t+=lv(i);return t};
 function tsMenu3(){if(!TS3.open)return;const gate=typeof CL!=='undefined'&&CL.on&&!(CL.user&&CL.ready);let h='';const btn=(a,html,c)=>{h+='<button data-ts="'+a+'"'+(c?' class="'+c+'"':'')+'>'+html+'</button>'};
   if(!gate){if(tsHasSave())btn('go','CONTINUE<div class="tsci"><span>PLAYER</span><span>'+esc(S.name||'?')+'</span><span>TOTAL LV</span><span>'+tsTotal()+'</span><span>GOLD</span><span>'+(S.gold|0).toLocaleString()+'</span></div>');else btn('new','NEW GAME')}
   if(typeof CL!=='undefined'&&CL.on&&!CL.user)btn('in','SIGN IN WITH GOOGLE');
-  btn('wk','WIKI'+(typeof wkNew3==='function'&&wkNew3()?' · NEW!':''),'half');btn('opt','OPTIONS','half');btn('bug','REPORT A BUG','half');btn('imp','IMPORT A FILE','half');
+  btn('wk','WIKI'+(typeof wkNew3==='function'&&wkNew3()?' · NEW!':''),'half');btn('opt','OPTIONS','half');btn('bug','REPORT A BUG','half');if(typeof isDev==='function'&&isDev())btn('imp','IMPORT A FILE','half');
   const st=typeof CL==='undefined'||!CL.on?'':CL.err?CL.err:!CL.FB?'Connecting…':!CL.known?'Connecting…':!CL.user?'Sign in with Google to play. Your character is saved to your Google account, on every device.':!CL.ready?'Loading your save…':'Online as '+(CL.user.displayName||'').split(' ')[0];
   h+='<div class="tsst">'+esc(st)+'</div>';const m=$('#tsmn3');if(m.innerHTML!==h)m.innerHTML=h}
 function tsStage3(n){TS3.stage=n;$('#tsps3').style.display=n?'none':'block';$('#tsmn3').style.display=n?'flex':'none';if(n)tsMenu3()}
@@ -8164,6 +8164,279 @@ setInterval(tsMenu3,500);
 {const _sp=startPlaying;startPlaying=function(){tsClose3();return _sp.apply(this,arguments)}}
 /* the old start card stays hidden behind the title until NEW GAME */
 try{$('#start').classList.add('hidden')}catch(e){}
+
+/* 77. Phone fixes from Jace's review (9 Dec: "look at it from the mobile user's perspective").
+   - Messages never cover an open panel: while one is open, the message box (which phones show along the top) is hidden and the
+     message shows in a slim line at the bottom of the panel instead.
+   - Report a bug sends the report when you're signed in, to the same bug inbox 2D uses (bugs/, marked [3D]), where the Dev Suite's
+     Bugs screen lists it. COPY REPORT stays for when you're signed out. */
+{const st=document.createElement('style');st.textContent=`body.pnopen #msg{display:none!important}
+#pmsg{flex-shrink:0;min-height:0;max-height:0;overflow:hidden;padding:0 12px;font:600 13px "Pixelify Sans",monospace;color:#3a2410;background:#f8e8b8;border-top:2px solid var(--edge);transition:max-height .2s,padding .2s}
+#pmsg.on{max-height:60px;padding:7px 12px}`;document.head.appendChild(st)}
+{const sh=$('#sheet');if(sh){const d=document.createElement('div');d.id='pmsg';sh.appendChild(d)}}
+let PMSGT=0;
+{const _op=openPanel;openPanel=function(){const r=_op.apply(this,arguments);document.body.classList.add('pnopen');return r}}
+{const _cp=closePanel;closePanel=function(){const r=_cp.apply(this,arguments);if(!pnOpen){document.body.classList.remove('pnopen');const m=$('#pmsg');if(m)m.classList.remove('on')}return r}}
+{const _s=say;say=function(t){const r=_s.apply(this,arguments);try{if(pnOpen){const m=$('#pmsg');if(m){m.textContent=String(t);m.classList.add('on');clearTimeout(PMSGT);PMSGT=setTimeout(()=>m.classList.remove('on'),3200)}}}catch(e){}return r}}
+/* ---------- Report a bug: send it ---------- */
+{const _bh=bugHTML;bugHTML=function(){let h=_bh.apply(this,arguments);if(typeof CL!=='undefined'&&CL.user&&CL.FB){
+  h=h.replace(/<p class="dim">SkillQuest 3D is single-player for now[^<]*<\/p>/,'<p class="dim">SEND goes straight to the developers, with where you are and any recent errors.</p><button class="sb wide primary" data-bugsend="1" style="margin:0 0 6px">SEND</button>');
+  h=h.replace('data-bug="copy">COPY REPORT','data-bug="copy">Copy instead')}return h}}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-bugsend]');if(!b)return;e.stopPropagation();
+  const what=(($('#bugt')||{}).value||'').trim();if(what.length<4){say('Say what went wrong first.');return}
+  b.disabled=true;b.textContent='Sending…';
+  try{const d=CL.FB.db,txt=bugText().replace(/^SkillQuest 3D bug report\n/,'');
+    await d.push(d.ref(CL.FB.D,'bugs'),{what:('[3D] '+txt).slice(0,1500),u:CL.user.uid,n:String(CL.user.displayName||'').split(' ')[0].slice(0,12),t:d.serverTimestamp()});
+    $('#bugt').value='';b.textContent='SENT';say('Bug report sent. Thank you!');sfx('lvl')}
+  catch(x){b.disabled=false;b.textContent='SEND';say('It couldn\'t be sent. Use Copy instead and paste it into #bugs on Discord.')}},true);
+/* ---------- the phone HUD ----------
+   One thumb cluster around a big HIT in the corner: JUMP to its left, ROLL above it, EAT between them. FIRE shows only when you can
+   build or feed a campfire; ULT only with an ultimate; SAIL only by the water (as before). There's no RUN button: push the walk stick
+   all the way out to run (the RUN chip and the ULT chip, which repeated the buttons, are gone on phones). Bigger status bars; the
+   quest box is one line on phones (tap it for the quest log). */
+{const st=document.createElement('style');st.textContent=`
+body.touch #runBtn,body.touch .chip.run,body.touch .ultchip{display:none!important}
+body.touch #touchBtns .oct,body.touch #jumpBtn,body.touch #rollBtn,body.touch #sailBtn{position:fixed!important;margin:0!important}
+body.touch #hitBtn{width:92px!important;height:92px!important;right:calc(max(12px,env(safe-area-inset-right)) + 0px);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 4px);font-size:19px}
+body.touch #jumpBtn{width:66px;height:66px;right:calc(max(12px,env(safe-area-inset-right)) + 100px);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 0px)}
+body.touch #rollBtn{width:66px;height:66px;right:calc(max(12px,env(safe-area-inset-right)) + 10px);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 104px)}
+body.touch #eatBtn{width:58px;height:58px;right:calc(max(12px,env(safe-area-inset-right)) + 92px);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 80px)}
+body.touch #fireBtn{width:58px;height:58px;right:calc(max(12px,env(safe-area-inset-right)) + 176px);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 40px)}
+body.touch #ultBtn{width:58px;height:58px;right:calc(max(12px,env(safe-area-inset-right)) + 14px);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 182px)}
+body.touch #sailBtn{width:58px;height:58px;right:calc(max(12px,env(safe-area-inset-right)) + 92px);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 150px)}
+body.touch #fireBtn.nofire{display:none!important}
+body.touch .sbar{height:19px}body.touch .sbar .lab{width:40px;height:15px;font-size:10.5px}body.touch .sbar .well{height:12px}body.touch .sbar .val{font-size:13px;min-width:44px}
+body.touch #stat{width:min(212px,52vw)}body.touch #stat .top{font-size:16px}body.touch #hLv{font-size:12.5px}body.touch #hGold{font-size:15px}
+body.touch #quest b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.touch #quest span{display:none}body.touch #quest{font-size:13.5px;padding:6px 11px}
+body.touch .chip{font-size:13px}`;document.head.appendChild(st)}
+/* run by pushing the stick all the way */
+let AUTORUN=false;
+setInterval(()=>{if(!isTouch()||!started)return;const m=joy.id!=null?Math.hypot(joy.vx,joy.vy):0;
+  if(m>.95){if(!sprintT){sprintT=true;AUTORUN=true}}else if(AUTORUN&&m<.8){sprintT=false;AUTORUN=false}},60);
+/* FIRE only when it can do something */
+function canFire(){try{if(myFire()&&LOGFM.some(([k,l])=>cnt(k)>0&&lv(FM)>=l))return true;const need=P(FM,'fi_kindle')?2:3;return cnt('stone')>0&&LOGFM.some(([k,l])=>cnt(k)>=need&&lv(FM)>=l)}catch(e){return true}}
+setInterval(()=>{const b=$('#fireBtn');if(b)b.classList.toggle('nofire',started&&!canFire())},400);
+
+/* 78. Bag and Craft for phones (Jace's review, 9 Dec).
+   BAG: filter chips (All, Gear, Food, Potions, Materials, Other) with counts, sort (Name, Amount, Value), a search box, the item's name
+   under its picture, and tapping an item opens a sheet at the bottom of the screen with its picture, description and big action buttons
+   (it used to appear below the whole grid). The filter, sort and search stay as you left them.
+   RECIPES (Craft and every station): what you can make now first, then what you have the level for (missing materials), then what's
+   locked (greyed). "Can make now" hides the rest. */
+const BAGF={f:store.get('bagf','all'),s:store.get('bags','name'),q:''};
+const BAGCH=[['all','All'],['gear','Gear'],['food','Food'],['pot','Potions'],['mat','Materials'],['other','Other']];
+function bagCat(k){const g=wkGroup(k);if(/Weapons|Armour|Rings|Off-hand|Tools/.test(g))return'gear';if(g==='Food'||g==='Raw food')return'food';if(g==='Potions')return'pot';
+  if(/Logs|Ores|Bars|Seeds/.test(g))return'mat';if(!IT[k]||!IT[k].eq&&!FOODV[k]&&/ore|bar|log|wood|stone|coal|shard|scale|hide|bone|feather|thread|cloth|cotton|gem|herb|berry|seed|nut|shell|fang|essence/.test(k))return'mat';return'other'}
+{const st=document.createElement('style');st.textContent=`
+.bagbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px}
+.bagbar .chip2{font:600 12px "Pixelify Sans",monospace;padding:6px 9px;border:2px solid var(--edge);border-radius:14px;background:#fffaf0;color:var(--ink);cursor:pointer}
+.bagbar .chip2.on{background:var(--edge);color:#fff8e8}.bagbar .chip2 small{opacity:.7;margin-left:3px}
+.bagbar input{flex:1;min-width:120px;font:600 15px "Pixelify Sans",monospace;padding:8px 10px;border:2px solid var(--edge);border-radius:8px;background:#fffaf0}
+.bagbar select{font:600 13px "Pixelify Sans",monospace;padding:7px;border:2px solid var(--edge);border-radius:8px;background:#fffaf0}
+.grid.named{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))!important}
+.grid.named .slot{height:auto!important;aspect-ratio:auto!important;padding:6px 2px 4px!important;display:flex;flex-direction:column;align-items:center;gap:2px}
+.grid.named .slot img{width:34px;height:34px}.grid.named .slot i{position:static!important;font-style:normal;font-size:12px}
+.grid.named .slot em{font:500 10.5px "Pixelify Sans",monospace;font-style:normal;line-height:1.1;text-align:center;max-height:2.3em;overflow:hidden;color:#5a4028}
+#isheet{position:fixed;left:0;right:0;bottom:0;z-index:12;padding:14px 16px calc(16px + env(safe-area-inset-bottom));background:#fffaf0;border-top:3px solid var(--edge);border-radius:14px 14px 0 0;box-shadow:0 -6px 18px rgba(40,20,0,.3);max-height:70vh;overflow:auto;font-family:"Pixelify Sans",monospace;transform:translateY(110%);transition:transform .18s}
+#isheet.on{transform:none}#isheet .ih{display:flex;gap:12px;align-items:center}#isheet .ih img{width:56px;height:56px;image-rendering:pixelated;background:#f3e6c8;border:2px solid var(--edge);border-radius:8px;padding:4px}
+#isheet .ih b{font-size:19px;display:block}#isheet p{margin:8px 0;font-size:14px;line-height:1.35;color:#4a3420}#isheet .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#isheet .acts .sb,#isheet .acts .btn{flex:1 1 40%;min-height:46px;font-size:15px;margin:0!important}#isheet .x{position:absolute;right:12px;top:10px;width:40px;height:40px;font-size:20px}
+#isheet small.dim{display:block;width:100%}
+.rcpbar{display:flex;gap:8px;align-items:center;margin:2px 0 8px}.rcpbar .chip2{font:600 12px "Pixelify Sans",monospace;padding:6px 10px;border:2px solid var(--edge);border-radius:14px;background:#fffaf0;color:var(--ink);cursor:pointer}.rcpbar .chip2.on{background:var(--edge);color:#fff8e8}
+.row.lock{opacity:.55}.rcphd{font:700 13px "Pixelify Sans",monospace;color:#7a5a3a;margin:10px 0 4px}`;document.head.appendChild(st)}
+const isheet=document.createElement('div');isheet.id='isheet';document.body.appendChild(isheet);
+function bagSheet(q){if(!q||!cnt(q)){isheet.classList.remove('on');return}const box=document.createElement('div');box.innerHTML=itemInfo(q);const inf=box.querySelector('.info');
+  const acts=[...box.querySelectorAll('button,.btn')].map(b=>{b.classList.remove('wide');b.style.marginTop='';return b.outerHTML}).join('');const extra=inf?[...inf.querySelectorAll('small.dim')].map(s=>s.outerHTML).join(''):'';
+  const it=IT[q]||{};isheet.innerHTML='<button class="sb x" data-isx="1">✕</button><div class="ih"><img src="'+icon(q)+'"><div><b>'+esc(nm(q))+'</b><span class="dim">×'+cnt(q).toLocaleString()+' · worth '+((it.v|0)).toLocaleString()+'g each · '+esc(wkGroup(q))+'</span></div></div>'+
+    '<p>'+esc(it.d||'')+'</p>'+extra+'<div class="acts">'+acts+'<button class="sb" data-wk3go="'+esc(q)+'">More in the wiki</button></div>';isheet.classList.add('on')}
+function bagHTML(){const all=Object.keys(S.inv).filter(q=>cnt(q)>0&&!isCardKey(q)&&q!=='dc_binder'),n={all:all.length};for(const q of all){const c=bagCat(q);n[c]=(n[c]|0)+1}
+  let ks=all.filter(q=>BAGF.f==='all'||bagCat(q)===BAGF.f);const s=BAGF.q.toLowerCase();if(s)ks=ks.filter(q=>nm(q).toLowerCase().includes(s));
+  const val=q=>(IT[q]&&IT[q].v)|0;ks.sort(BAGF.s==='amt'?(a,b)=>cnt(b)-cnt(a)||nm(a).localeCompare(nm(b)):BAGF.s==='val'?(a,b)=>val(b)*cnt(b)-val(a)*cnt(a)||nm(a).localeCompare(nm(b)):(a,b)=>nm(a).localeCompare(nm(b)));
+  return'<div class="bagbar">'+BAGCH.map(([k,t])=>'<button class="chip2'+(BAGF.f===k?' on':'')+'" data-bagf="'+k+'">'+t+'<small>'+(n[k]|0)+'</small></button>').join('')+
+    '</div><div class="bagbar"><input id="bagq" type="search" placeholder="Search your bag…" value="'+esc(BAGF.q)+'"><select id="bags"><option value="name"'+(BAGF.s==='name'?' selected':'')+'>Name</option><option value="amt"'+(BAGF.s==='amt'?' selected':'')+'>Amount</option><option value="val"'+(BAGF.s==='val'?' selected':'')+'>Value</option></select></div>'+
+    (ks.length?'<div class="grid named">'+ks.map(q=>'<button class="slot" data-a="it_'+q+'"><img src="'+icon(q)+'"><i>'+cnt(q).toLocaleString()+'</i><em>'+esc(nm(q))+'</em></button>').join('')+'</div>':'<p class="dim">'+(all.length?'Nothing here matches.':'Your bag is empty. Chop a tree to start!')+'</p>')}
+{const _rp=renderPanel;renderPanel=function(){const r=_rp.apply(this,arguments);try{
+  if(pnOpen==='bag'){const b=$('#pbody'),g=b.querySelector('.grid'),inf=b.querySelector('.info');if(inf)inf.remove();
+    if(g){const d=document.createElement('div');d.id='bagx';d.innerHTML=bagHTML();g.replaceWith(d)}else if(!b.querySelector('#bagx')){const gold=b.querySelector('.gold');const d=document.createElement('div');d.id='bagx';d.innerHTML=bagHTML();if(gold)gold.after(d);else b.prepend(d)}
+    const p=b.querySelector('.dim');if(p&&/Your bag is empty/.test(p.textContent)&&p.parentNode===b)p.remove();
+    bagSheet(pnArg&&typeof pnArg==='string'?pnArg:null)}else isheet.classList.remove('on')}catch(e){console.warn('bag',e)}return r}}
+{const _cp=closePanel;closePanel=function(){isheet.classList.remove('on');return _cp.apply(this,arguments)}}
+/* the sheet's buttons do what the old info box's did (they're handled by the panel), then the sheet follows the item */
+isheet.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.isx){isheet.classList.remove('on');pnArg=null;return}
+  if(b.dataset.wk3go){const q=b.dataset.wk3go;closePanel();openWiki();wkGo({pg:'item:'+q,q:''});return}
+  if(!b.dataset.a)return;/* buttons with their own handlers (pins, READ, cards) already work out here */
+  const pb=$('#pbody'),clone=b.cloneNode(true);clone.style.display='none';pb.appendChild(clone);clone.click();clone.remove()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bagf]');if(!b)return;e.stopPropagation();BAGF.f=b.dataset.bagf;store.set('bagf',BAGF.f);pnArg=null;renderPanel()},true);
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='bags'){BAGF.s=e.target.value;store.set('bags',BAGF.s);renderPanel()}},true);
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='bagq'){BAGF.q=e.target.value;const p=e.target.selectionStart;renderPanel();const i=$('#bagq');if(i){i.focus();try{i.setSelectionRange(p,p)}catch(x){}}}},true);
+document.addEventListener('keydown',e=>{if(e.target&&(e.target.id==='bagq'))e.stopPropagation()},true);
+/* ---------- recipes: makeable first, then missing materials, then locked; "Can make now" ---------- */
+let RCPCAN=store.get('rcpcan',false);
+{const _rr=recipeRows;recipeRows=function(list){const rows=list.map((r,i)=>{const okL=lv(r.sk)>=r.lv,ok=okL&&hasAll(r.c);const h=_rr([r]).replace(/data-a="m([ka])0"/g,'data-a="m$1'+i+'"');return{h,g:ok?0:okL?1:2}});
+  const can=rows.filter(x=>!x.g).length,bar='<div class="rcpbar"><button class="chip2'+(RCPCAN?' on':'')+'" data-rcpcan="1">Can make now · '+can+'</button><button class="chip2'+(RCPCAN?'':' on')+'" data-rcpall="1">All · '+rows.length+'</button></div>';
+  const grp=(g,t)=>{const x=rows.filter(q=>q.g===g);return x.length?(t?'<div class="rcphd">'+t+'</div>':'')+x.map(q=>q.h).join(''):''};
+  return bar+(RCPCAN?(can?grp(0,''):'<p class="dim">Nothing you can make right now. Turn this off to see what you\'re missing.</p>'):grp(0,can?'You can make':'')+grp(1,'Missing materials')+grp(2,'Needs a higher level'))}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rcpcan],[data-rcpall]');if(!b)return;e.stopPropagation();RCPCAN=!!b.dataset.rcpcan;store.set('rcpcan',RCPCAN);renderPanel()},true);
+
+/* 79. The full-screen map (Jace's review, 9 Dec: on a phone the map was ~280px wide and its labels overlapped). Map (menu, tab or M)
+   opens it over the whole screen: drag to move, pinch or the +/− buttons to zoom (double-tap zooms in), ◎ centres on you. Names show
+   only once you've zoomed in enough for them to fit; town names first, then dungeons and landmarks. Everything the old map showed is
+   here: towns, dungeons, Elder Rowan, landmarks you've found, your grave, your home, the world boss and its lair, and you.
+   Inside a dungeon, Map still shows the floor note in the panel (the minimap shows the floor). */
+const FM3={open:false,m:null,z:2,x:0,y:0,pts:new Map(),pinch:null,lastTap:0,raf:0};
+{const st=document.createElement('style');st.textContent=`
+#fmap{position:fixed;inset:0;z-index:58;background:#2c6aa8;display:none;touch-action:none;user-select:none;-webkit-user-select:none}
+#fmap canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#fmap .fmt{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));font:700 18px "Pixelify Sans",monospace;padding:8px 14px}
+#fmap .fmb{position:absolute;right:max(12px,env(safe-area-inset-right));display:flex;flex-direction:column;gap:10px}
+#fmap .fmb button{width:52px;height:52px;font:700 24px "Pixelify Sans",monospace;padding:0}
+#fmap .fmx{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:52px;height:52px;font:700 22px "Pixelify Sans",monospace;padding:0}
+#fmap .fmk{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));right:90px;font:600 12px "Pixelify Sans",monospace;padding:6px 10px;line-height:1.35}`;document.head.appendChild(st)}
+const fmEl=document.createElement('div');fmEl.id='fmap';
+fmEl.innerHTML='<canvas></canvas><div class="fmt g3" id="fmT"></div><button class="fmx g3" data-fm="x" aria-label="Close the map">✕</button>'+
+  '<div class="fmb" style="bottom:calc(max(12px,env(safe-area-inset-bottom)) + 4px)"><button class="g3" data-fm="in" aria-label="Zoom in">+</button><button class="g3" data-fm="out" aria-label="Zoom out">−</button><button class="g3" data-fm="me" aria-label="Centre on me">◎</button></div>'+
+  '<div class="fmk g3">● Elder Rowan · ■ dungeon · ▲ you · house: your home · red ring: world boss lair. Pinch or drag.</div>';
+document.body.appendChild(fmEl);
+const fmCv=fmEl.querySelector('canvas');
+function fmFit(){const W=innerWidth,H=innerHeight,m=FM3.m;return Math.min(W/m.W,H/m.H)*.96}
+function fmCentre(){const{tx,ty}=tilePos(),m=FM3.m;FM3.x=tx-m.otx;FM3.y=ty}
+function openFullMap(){if(dunFloor){openPanel('map');return}const{tx}=tilePos();FM3.m=mapAt(Math.floor(tx))||WMAPS[0];FM3.open=true;fmEl.style.display='block';
+  FM3.z=Math.max(fmFit()*1.6,4);fmCentre();$('#fmT').textContent=FM3.m.n||(FM3.m===WMAPS[0]?'Hollow Island':'');fmLoop()}
+function closeFullMap(){FM3.open=false;fmEl.style.display='none';cancelAnimationFrame(FM3.raf)}
+function fmClamp(){const m=FM3.m,lo=fmFit(),hi=Math.max(lo*14,40);FM3.z=Math.max(lo,Math.min(hi,FM3.z));FM3.x=Math.max(0,Math.min(m.W,FM3.x));FM3.y=Math.max(0,Math.min(m.H,FM3.y))}
+function fmDraw(){const dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;if(fmCv.width!==Math.round(W*dpr)){fmCv.width=Math.round(W*dpr);fmCv.height=Math.round(H*dpr)}
+  const g=fmCv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.imageSmoothingEnabled=false;g.fillStyle='#2c6aa8';g.fillRect(0,0,W,H);fmClamp();
+  const m=FM3.m,z=FM3.z,ox=W/2-FM3.x*z,oy=H/2-FM3.y*z,P=(x,y)=>[ox+x*z,oy+y*z];g.drawImage(mapCanvas(m),ox,oy,m.W*z,m.H*z);
+  const labs=[],lab=(t,x,y,col,pri)=>labs.push([t,x,y,col,pri]);
+  const town=z>=3,small=z>=6;
+  if(m===WMAPS[0]){for(const t of MAP.TOWNS)if(town)lab(t.name,...P(t.x,t.y),'#fff',2);
+    for(const D of DUNS){if(D.tx>=RTX0-60||!D.n||D.yard)continue;const[x,y]=P(D.tx,D.ty);if(D.gen==='roomx'){if(z>=10&&!/^Your /.test(D.n))lab(D.n,x,y,'#f0e8d8',0);continue}g.fillStyle='#2a1a10';g.fillRect(x-5,y-5,10,10);if(small)lab(D.n,x,y,'#ffe0a0',1)}
+    const e=MAP.NPC.find(n=>n.k==='elder');if(e){const[x,y]=P(e.x,e.y);g.fillStyle='#ffd040';g.strokeStyle='#5a3a00';g.lineWidth=2;g.beginPath();g.arc(x,y,6,0,7);g.fill();g.stroke();if(small)lab('Elder Rowan',x,y,'#ffe890',1)}}
+  else{if(m.town&&town)lab(m.town.n,...P(m.town.x-m.otx,m.town.y),'#fff',2);for(const L of m.R.lms||[])if((S.lm||{})[L.id]&&small)lab(L.name,...P(L.x,L.y),'#ffe0a0',1);
+    for(const D of DUNS)if(D.tx>=m.otx&&D.tx<m.otx+m.W&&D.n&&!D.yard&&D.gen!=='roomx'){const[x,y]=P(D.tx-m.otx,D.ty);g.fillStyle='#2a1a10';g.fillRect(x-5,y-5,10,10);if(small)lab(D.n,x,y,'#ffe0a0',1)}}
+  for(const gv of S.graves||[]){if(mapAt(Math.floor(gv.x/TV))!==m)continue;const[x,y]=P(gv.x/TV-m.otx,gv.z/TV);try{graveMark(g,x,y,2)}catch(e){}lab('Your grave',x,y+18,'#ffe8e8',3)}
+  const h=S.home;if(h&&mapAt(Math.floor(h.tx))===m){const[x,y]=P(h.tx-m.otx+.5,h.tz+.5);try{mmHouse(g,x,y,h.castle)}catch(e){}lab(h.castle?'Your castle':'Your house',x,y-6,'#fff4c0',3)}
+  try{const B=WB.b;if(B&&wbHp(B)>0&&wbMap(B)===m){const L=wbLair(B);if(L){const[lx,ly]=P(L.x/16,L.y/16),t=performance.now()/1000;g.strokeStyle='#ff3030';g.lineWidth=3;g.beginPath();g.arc(lx,ly,12+Math.sin(t*4)*2,0,7);g.stroke();
+    const p=wbPos(B,L,wbNow()),[bx,by]=P(p.x/16,p.y/16);g.fillStyle='#000a';g.beginPath();g.arc(bx,by,10,0,7);g.fill();g.font='15px sans-serif';g.textAlign='center';g.fillText(B.T.ic||'💀',bx,by+5);lab(B.T.n+"'s lair",lx,ly-10,'#ffb0a0',3)}}}catch(e){}
+  /* labels: biggest priority first, skipping any that would overlap one already drawn */
+  g.font='bold 13px "Pixelify Sans",monospace';g.textAlign='center';const box=[];labs.sort((a,b)=>b[4]-a[4]);
+  for(const[t,x,y,col]of labs){const w=g.measureText(t).width+6,r=[x-w/2,y-24,x+w/2,y-8];if(r[2]<0||r[0]>W||r[3]<0||r[1]>H)continue;if(box.some(q=>!(r[2]<q[0]||r[0]>q[2]||r[3]<q[1]||r[1]>q[3])))continue;box.push(r);
+    g.fillStyle='#000a';g.fillText(t,x+1,y-11);g.fillStyle=col;g.fillText(t,x,y-12)}
+  const{tx,ty}=tilePos();if(mapAt(Math.floor(tx))===m){const[x,y]=P(tx-m.otx,ty);g.save();g.translate(x,y);g.rotate(-facing+Math.PI);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.moveTo(0,-11);g.lineTo(8,8);g.lineTo(-8,8);g.closePath();g.fill();g.stroke();g.restore()}}
+function fmLoop(){if(!FM3.open)return;try{fmDraw()}catch(e){console.warn('map',e)}FM3.raf=requestAnimationFrame(fmLoop)}
+/* gestures */
+const fmZoomAt=(f,cx,cy)=>{const W=innerWidth,H=innerHeight,z0=FM3.z,wx=FM3.x+(cx-W/2)/z0,wy=FM3.y+(cy-H/2)/z0;FM3.z*=f;fmClamp();FM3.x=wx-(cx-W/2)/FM3.z;FM3.y=wy-(cy-H/2)/FM3.z};
+fmCv.addEventListener('pointerdown',e=>{fmCv.setPointerCapture(e.pointerId);FM3.pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(FM3.pts.size===1){const t=performance.now();if(t-FM3.lastTap<300)fmZoomAt(2,e.clientX,e.clientY);FM3.lastTap=t}
+  if(FM3.pts.size===2){const[a,b]=[...FM3.pts.values()];FM3.pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:FM3.z}}});
+fmCv.addEventListener('pointermove',e=>{if(!FM3.pts.has(e.pointerId))return;const[px,py]=FM3.pts.get(e.pointerId);FM3.pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(FM3.pts.size===1){FM3.x-=(e.clientX-px)/FM3.z;FM3.y-=(e.clientY-py)/FM3.z}
+  else if(FM3.pts.size===2&&FM3.pinch){const[a,b]=[...FM3.pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),f=FM3.pinch.z*d/FM3.pinch.d/FM3.z;fmZoomAt(f,(a[0]+b[0])/2,(a[1]+b[1])/2)}});
+const fmUp=e=>{FM3.pts.delete(e.pointerId);if(FM3.pts.size<2)FM3.pinch=null};fmCv.addEventListener('pointerup',fmUp);fmCv.addEventListener('pointercancel',fmUp);
+fmCv.addEventListener('wheel',e=>{e.preventDefault();fmZoomAt(e.deltaY<0?1.2:1/1.2,e.clientX,e.clientY)},{passive:false});
+fmEl.addEventListener('click',e=>{const b=e.target.closest('[data-fm]');if(!b)return;const a=b.dataset.fm;sfx('pick');
+  if(a==='x')closeFullMap();else if(a==='in')fmZoomAt(1.6,innerWidth/2,innerHeight/2);else if(a==='out')fmZoomAt(1/1.6,innerWidth/2,innerHeight/2);else if(a==='me')fmCentre()});
+window.addEventListener('keydown',e=>{if(!FM3.open)return;if(e.code==='Escape'||e.code==='KeyM'){closeFullMap();e.preventDefault();e.stopImmediatePropagation()}else if(!/^(Equal|Minus|NumpadAdd|NumpadSubtract)$/.test(e.code))e.stopImmediatePropagation();
+  else{fmZoomAt(/Equal|Add/.test(e.code)?1.4:1/1.4,innerWidth/2,innerHeight/2)}},true);
+/* Map, from anywhere, opens it */
+{const _rp=renderPanel;renderPanel=function(){if(pnOpen==='map'&&!dunFloor){closePanel();openFullMap();return}return _rp.apply(this,arguments)}}
+if(window.SQ3D_TEST)window.__sqfm={openFullMap,closeFullMap,FM3};
+
+/* 80. More of Jace's phone review (9 Dec).
+   - GEAR is a paper doll: your character in the middle, head/body/legs/pet down the left, main hand/off-hand/amulet/ring down the right,
+     axe/pickaxe/rod along the bottom, each slot showing its item. Tap a slot: a sheet lists what you're wearing there (Take off) and
+     everything in your bag that fits it (Equip).
+   - The character creator shows a live picture of your character as you pick, and swatches fit a phone's width in one row.
+   - MENU: big tiles with icons, three to a row; Bag, Gear, Skills, Craft and Quests come first.
+   - The tabs are Bag, Gear, Skills, Craft, Quests and Map (Options is in the menu), so they fit a phone.
+   - QUESTS: what you're doing now first; finished quests fold into "Completed (n)".
+   - SHOPS: each thing for sale says how many you already have.
+   - OPTIONS: grouped into Sound, Display, Controls, Account and About; mouse-only settings (cursor, cursor size) and fullscreen
+     (iPhones don't allow it) are hidden on touch screens. */
+/* ---------- a full-body picture of a character, drawn by the game's own 3D model ---------- */
+const HPIC={};let HPRT=null;
+function heroPic(o,W,H){const key=JSON.stringify(o)+W+'x'+H;if(HPIC[key])return HPIC[key];try{
+  const R=chibi(o),sc=new T.Scene();sc.add(new T.AmbientLight(0xffffff,.75));const dl=new T.DirectionalLight(0xffffff,.6);dl.position.set(1.5,2.5,3);sc.add(dl);sc.add(R.root);
+  R.root.rotation.y=-.35;R.root.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(R.root),h=bb.max.y-bb.min.y,cy=bb.min.y+h*.5;
+  const cam=new T.PerspectiveCamera(24,W/H,.05,50);cam.position.set(0,cy+h*.05,h*2.55);cam.lookAt(0,cy,0);
+  if(!HPRT||HPRT.width!==W||HPRT.height!==H)HPRT=new T.WebGLRenderTarget(W,H);const oc=renderer.getClearColor(new T.Color()),oa=renderer.getClearAlpha();
+  renderer.setRenderTarget(HPRT);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(sc,cam);const px=new Uint8Array(W*H*4);renderer.readRenderTargetPixels(HPRT,0,0,W,H,px);
+  renderer.setRenderTarget(null);renderer.setClearColor(oc,oa);const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),id=x.createImageData(W,H);
+  for(let j=0;j<H;j++)id.data.set(px.subarray((H-1-j)*W*4,(H-j)*W*4),j*W*4);x.putImageData(id,0,0);
+  R.root.traverse(m=>{if(m.geometry&&!m.geometry.__shared)try{m.geometry.dispose()}catch(e){}});const k0=Object.keys(HPIC);if(k0.length>24)delete HPIC[k0[0]];return HPIC[key]=c.toDataURL()}catch(e){console.warn('heroPic',e);return''}}
+const myLook3=()=>({ch:S.look,gear:gearLook()});
+{const st=document.createElement('style');st.textContent=`
+.doll{display:grid;grid-template-columns:78px 1fr 78px;gap:6px;align-items:start}.doll .dc{display:flex;flex-direction:column;gap:6px}
+.doll .dm{display:flex;align-items:center;justify-content:center;min-height:300px}.doll .dm img{width:100%;max-width:180px;image-rendering:auto}
+.dslot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:78px;height:68px;border:2px solid var(--edge);border-radius:8px;background:#fffaf0;font:600 10px "Pixelify Sans",monospace;color:#7a5a3a;cursor:pointer;padding:2px;position:relative}
+.dslot img{width:34px;height:34px;image-rendering:pixelated}.dslot.empty{background:#f1e4c4;border-style:dashed}.dslot.empty span.e{font-size:22px;opacity:.35}
+.dslot b{font:600 10px "Pixelify Sans",monospace;color:var(--ink);max-width:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dslot .dur{position:absolute;left:4px;right:4px;bottom:2px;height:3px;background:#d8c8a0}.dslot .dur i{display:block;height:100%;background:#4a9a3a}
+.drow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.drow .dslot{width:auto}
+.dstats{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 10px;margin:10px 0 4px;font:600 13px "Pixelify Sans",monospace}.dstats span{display:flex;justify-content:space-between;border-bottom:1px dashed #d8c098;padding:2px 0}
+#isheet .glist{display:flex;flex-direction:column;gap:6px;margin-top:8px}#isheet .glist .row{display:flex;align-items:center;gap:10px;padding:6px 4px;border-bottom:1px solid #ecdcb8}#isheet .glist img{width:34px;height:34px;image-rendering:pixelated}
+#isheet .glist .grow{flex:1}#isheet .glist .grow small{display:block;color:#7a5a3a}#isheet .glist .sb{min-width:84px;min-height:42px;margin:0}
+#crPrev{display:block;margin:0 auto 6px;width:150px;height:200px;object-fit:contain}
+@media(max-width:430px){.sws{gap:5px!important}.sw{width:35px!important;height:35px!important;min-width:0!important}}
+#sm.tiles:not(.hidden){display:grid!important}#sm.tiles{grid-template-columns:repeat(3,1fr);gap:6px;padding:10px!important;width:min(420px,calc(100vw - 20px))!important}
+#sm.tiles button{width:auto!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px 4px!important;min-height:74px;border:2px solid transparent;border-radius:10px;white-space:normal!important;text-align:center!important;font-size:14px!important;line-height:1.1}
+#sm.tiles button .mi{font-size:24px;line-height:1;text-shadow:none}#sm.tiles button.on{border-color:var(--edge);background:rgba(255,250,235,.6)}#sm.tiles button.on::before{display:none}
+#sm.tiles button.big{background:rgba(255,250,235,.45)}
+.qdone summary{cursor:pointer;font:700 14px "Pixelify Sans",monospace;color:#7a5a3a;padding:8px 2px}
+.optg{font:700 15px "Pixelify Sans",monospace;margin:16px 0 6px;padding-bottom:3px;border-bottom:2px solid var(--edge);color:#5a3a18}.optg:first-child{margin-top:4px}
+.oown{color:#3a6a2a;font-weight:700}`;document.head.appendChild(st)}
+/* ---------- the Gear paper doll ---------- */
+const DOLL={L:[['helm','Head','⛑'],['body','Body','👕'],['legs','Legs','👖'],['pet','Pet','🐾']],R:[['main','Main hand','🗡'],['off','Off-hand','🛡'],['neck','Amulet','📿'],['ring','Ring','💍']],B:[['axe','Axe','🪓'],['pick','Pickaxe','⛏'],['rod','Rod','🎣']]};
+const DOLLN=Object.fromEntries([...DOLL.L,...DOLL.R,...DOLL.B].map(([s,n])=>[s,n]));
+function dslot([s,n,e]){const q=S.eq[s];if(!q)return'<button class="dslot empty" data-gslot="'+s+'"><span class="e">'+e+'</span>'+n+'</button>';
+  let dur='';try{const mx=maxD(q);if(mx)dur='<span class="dur"><i style="width:'+pctD(durNow(s),mx)+'%"></i></span>'}catch(x){}
+  return'<button class="dslot" data-gslot="'+s+'"><img src="'+icon(q)+'"><b>'+esc(nm(q))+'</b>'+dur+'</button>'}
+function dollHTML(){return'<div class="doll"><div class="dc">'+DOLL.L.map(dslot).join('')+'</div><div class="dm"><img id="dollPic" src="'+heroPic(myLook3(),180,300)+'" alt="'+esc(S.name||'')+'"></div><div class="dc">'+DOLL.R.map(dslot).join('')+'</div></div>'+
+  '<div class="drow">'+DOLL.B.map(dslot).join('')+'</div>'+
+  '<div class="dstats"><span>Hearts<b>'+maxHp()+'</b></span><span>Mana<b>'+maxMana()+'</b></span><span>Melee damage<b>'+meleeDmg()+'</b></span><span>Block chance<b>'+Math.round(blockChance()*100)+'%</b></span></div>'}
+function slotOf(q){const it=IT[q];if(!it)return null;if(/^pet_/.test(q))return'pet';return it.eq&&it.eq.slot||null}
+function gearSheet(s){const q=S.eq[s],fits=Object.keys(S.inv).filter(k=>cnt(k)>0&&slotOf(k)===s).sort((a,b)=>((IT[b].eq||{}).tier|0)-((IT[a].eq||{}).tier|0)||nm(a).localeCompare(nm(b)));
+  let h='<button class="sb x" data-isx="1">✕</button><div class="ih"><div><b>'+DOLLN[s]+'</b><span class="dim">'+(q?'Wearing: '+esc(nm(q)):'Nothing here')+'</span></div></div>';
+  if(q){let d='';try{const mx=maxD(q);d=mx?pctD(durNow(s),mx)+'% durability':upOf(q)>=3?'Never wears out':''}catch(x){}h+='<div class="glist"><div class="row"><img src="'+icon(q)+'"><div class="grow"><b>'+esc(nm(q))+'</b><small>'+esc(d||((IT[q]||{}).d||'').slice(0,70))+'</small></div><button class="sb" data-a="un_'+s+'">Take off</button></div></div>'}
+  h+='<h4 style="margin:12px 0 0">'+(fits.length?'From your bag':'Nothing in your bag fits here')+'</h4><div class="glist">'+fits.map(k=>{let rq='';try{const r=reqOf(k);if(r&&lv(r[0])<r[1])rq='Needs '+SKN[r[0]]+' '+r[1]}catch(x){}
+    return'<div class="row"><img src="'+icon(k)+'"><div class="grow"><b>'+esc(nm(k))+(cnt(k)>1?' ×'+cnt(k):'')+'</b><small>'+esc(rq||((IT[k]||{}).d||'').slice(0,70))+'</small></div><button class="sb" data-a="eq_'+k+'"'+(rq?' disabled':'')+'>'+(s==='pet'?'Bring':'Equip')+'</button></div>'}).join('')+'</div>';
+  isheet.innerHTML=h;isheet.classList.add('on');isheet.dataset.gs=s}
+{const _rp=renderPanel;renderPanel=function(){const r=_rp.apply(this,arguments);try{if(pnOpen==='gear'){const b=$('#pbody'),g=b.querySelector('.gearg');if(g){const d=document.createElement('div');d.innerHTML=dollHTML();g.replaceWith(d);
+    b.querySelectorAll(':scope > p.dim').forEach(p=>{if(/Block chance|Equip things/.test(p.textContent))p.remove()})}
+    if(isheet.dataset.gs&&isheet.classList.contains('on'))gearSheet(isheet.dataset.gs)}else if(pnOpen!=='bag')delete isheet.dataset.gs}catch(e){console.warn('doll',e)}return r}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gslot]');if(!b)return;e.stopPropagation();sfx('pick');gearSheet(b.dataset.gslot)},true);
+isheet.addEventListener('click',e=>{if(e.target.closest('[data-isx]'))delete isheet.dataset.gs},true);
+/* the pet slot: pets are equipped through the bag's own pet buttons; Bring swaps it in */
+{const _eqf=equip;equip=function(q){if(/^pet_/.test(q)&&cnt(q)){try{const k=q.slice(4);take(q);givePet(k);updateLook();return}catch(e){}}return _eqf.apply(this,arguments)}}
+/* ---------- the character creator's live picture ---------- */
+function crPrev(){const w=$('#newWrap');if(!w||w.classList.contains('hidden'))return;let im=$('#crPrev');if(!im){im=document.createElement('img');im.id='crPrev';im.alt='Your character';const ed=$('#lookEd');if(ed)ed.parentNode.insertBefore(im,ed.previousElementSibling&&ed.previousElementSibling.tagName==='LABEL'?ed.previousElementSibling:ed)}
+  const src=heroPic({ch:S.look,gear:{}},150,200);if(im.src!==src)im.src=src}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#start'))setTimeout(crPrev,40)});setInterval(()=>{if(!started)crPrev()},700);
+/* ---------- the menu as tiles ---------- */
+const MICON={gear:'🧍',bag:'🎒',skills:'⭐',craft:'🔨',quests:'📜',map:'🗺',style:'👕',cam:'🎥',chat:'💬',emotes:'👋',ach:'🏆',wiki:'📖',opts:'⚙',account:'👤',bug:'🐞',devsuite:'🛠',artroom:'🎨',save:'💾',exit:'🚪'};
+const MFIRST=['bag','gear','skills','craft','quests','map'];
+{const _r=rSM;rSM=function(){const r=_r.apply(this,arguments);try{const sm=$('#sm'),items=SMI();sm.classList.add('tiles');
+  const bs=[...sm.querySelectorAll('button')];bs.forEach((b,i)=>{const a=items[i]&&items[i][1];if(!a)return;if(!b.querySelector('.mi'))b.insertAdjacentHTML('afterbegin','<span class="mi">'+(MICON[a]||'•')+'</span>');
+    b.style.order=MFIRST.includes(a)?MFIRST.indexOf(a):10+i;b.classList.toggle('big',MFIRST.includes(a));if(isTouch()&&(a==='save'||a==='exit'||a==='cam'))b.style.display='none'})}catch(e){}return r}}
+/* ---------- the tabs fit a phone: Options lives in the menu ---------- */
+{const i=TABS.findIndex(t=>t[0]==='opts');if(i>=0)TABS.splice(i,1)}
+/* ---------- Quests: now first, finished folded ---------- */
+{const _rp=renderPanel;renderPanel=function(){const r=_rp.apply(this,arguments);try{if(pnOpen==='quests'){const b=$('#pbody'),done=[...b.querySelectorAll(':scope > .row.q.done')];
+  const now=[...b.querySelectorAll(':scope > .row.q.now')];const first=b.querySelector(':scope > .row.q');if(first)now.forEach(n=>first.before(n));
+  const later=[...b.querySelectorAll(':scope > .row.q.later')];if(later.length){const d=document.createElement('details');d.className='qdone';d.innerHTML='<summary>Coming up from Elder Rowan ('+later.length+')</summary>';later[0].before(d);later.forEach(x=>d.appendChild(x))}
+  if(done.length){const d=document.createElement('details');d.className='qdone';d.innerHTML='<summary>Completed ('+done.length+')</summary>';done.forEach(x=>d.appendChild(x));b.appendChild(d)}}}catch(e){}return r}}
+/* ---------- shops: how many you already have ---------- */
+{const _rp=renderPanel;renderPanel=function(){const r=_rp.apply(this,arguments);try{if(pnOpen==='shop'&&pnArg&&SHOPS[pnArg.k]){const sh=SHOPS[pnArg.k];
+  $('#pbody').querySelectorAll('[data-a^="by"]').forEach(btn=>{const i=+btn.dataset.a.slice(2),row=btn.closest('.row'),q=sh.sell[i]&&sh.sell[i][0];if(!row||!q||row.querySelector('.oown'))return;const n=cnt(q);const b=row.querySelector('b');if(b&&n)b.insertAdjacentHTML('beforeend',' <span class="oown">· you have '+n.toLocaleString()+'</span>')})}}catch(e){}return r}}
+/* ---------- Options, grouped ---------- */
+const OPTG=[['Sound',/^(Sound effects|Music)/],['Display',/^(Ground|Shadows|View distance|Camera|Screen shake|Cursor|Fullscreen|Controls help|Chat)/],['Controls',/^(Controls \(|Keyboard)/],
+  ['Account',/^(Signed in|Sign in|Import from SkillQuest|Start a new|Progress saves)/],['About',/^(Report a bug|Check for updates|Credits|Music instruments|UPDATE NOW)/]];
+{const _rp=renderPanel;renderPanel=function(){const r=_rp.apply(this,arguments);try{if(pnOpen==='opts'){const b=$('#pbody');if(b.querySelector('.optg'))return r;const x=b.querySelector('#optx');
+  const nodes=[];for(const c of[...b.children]){if(c===x){nodes.push(...x.children)}else nodes.push(c)}
+  const grp={};let cur='Display';for(const n of nodes){const t=(n.textContent||'').trim();let g=null;for(const[G,re]of OPTG)if(re.test(t)){g=G;break}
+    if(n.tagName==='H4'&&/Cursor/.test(t))g='Display';if(!g)g=(n.previousGroup)||cur;cur=g;(grp[g]=grp[g]||[]).push(n);
+    if(isTouch()&&(/^(Cursor|Fullscreen)/.test(t)||n.querySelector&&n.querySelector('[data-o^="cur_"]')))n.style.display='none'}
+  b.innerHTML='';for(const[G]of OPTG){if(!grp[G])continue;const h=document.createElement('div');h.className='optg';h.textContent=G;b.appendChild(h);grp[G].forEach(n=>b.appendChild(n))}}}catch(e){console.warn('opts',e)}return r}}
 
 /* 98. Apply the Dev Suite's changes (55): baked ones for everyone, plus the developer's own device edits, before the game starts.
    Runs after every data module so the tables exist; most of the game reads them when it needs them, so patched values take effect. */

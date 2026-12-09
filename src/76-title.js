@@ -37,7 +37,7 @@ const tsTotal=()=>{let t=0;for(let i=0;i<16;i++)t+=lv(i);return t};
 function tsMenu3(){if(!TS3.open)return;const gate=typeof CL!=='undefined'&&CL.on&&!(CL.user&&CL.ready);let h='';const btn=(a,html,c)=>{h+='<button data-ts="'+a+'"'+(c?' class="'+c+'"':'')+'>'+html+'</button>'};
   if(!gate){if(tsHasSave())btn('go','CONTINUE<div class="tsci"><span>PLAYER</span><span>'+esc(S.name||'?')+'</span><span>TOTAL LV</span><span>'+tsTotal()+'</span><span>GOLD</span><span>'+(S.gold|0).toLocaleString()+'</span></div>');else btn('new','NEW GAME')}
   if(typeof CL!=='undefined'&&CL.on&&!CL.user)btn('in','SIGN IN WITH GOOGLE');
-  btn('wk','WIKI'+(typeof wkNew3==='function'&&wkNew3()?' · NEW!':''),'half');btn('opt','OPTIONS','half');btn('bug','REPORT A BUG','half');btn('imp','IMPORT A FILE','half');
+  btn('wk','WIKI'+(typeof wkNew3==='function'&&wkNew3()?' · NEW!':''),'half');btn('opt','OPTIONS','half');btn('bug','REPORT A BUG','half');if(typeof isDev==='function'&&isDev())btn('imp','IMPORT A FILE','half');
   const st=typeof CL==='undefined'||!CL.on?'':CL.err?CL.err:!CL.FB?'Connecting…':!CL.known?'Connecting…':!CL.user?'Sign in with Google to play. Your character is saved to your Google account, on every device.':!CL.ready?'Loading your save…':'Online as '+(CL.user.displayName||'').split(' ')[0];
   h+='<div class="tsst">'+esc(st)+'</div>';const m=$('#tsmn3');if(m.innerHTML!==h)m.innerHTML=h}
 function tsStage3(n){TS3.stage=n;$('#tsps3').style.display=n?'none':'block';$('#tsmn3').style.display=n?'flex':'none';if(n)tsMenu3()}
